@@ -1,0 +1,363 @@
+/* FACILITIES PAGE */
+
+.facilities-page {
+  background: #FFF0DF;
+  color: #30221E;
+  overflow: hidden;
+}
+
+/* HERO */
+
+.facilities-hero {
+  max-width: 1200px;
+  margin: auto;
+  padding: 30px 30px 45px;
+
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 35px;
+}
+
+.facilities-hero-content h1,
+.facilities-section-heading h2 {
+  margin: 0;
+  color: #85182A;
+  font-family: "Kalam", cursive;
+  font-size: clamp(34px, 4vw, 55px);
+  font-weight: 700;
+  line-height: 1.15;
+  transform: rotate(-2deg);
+}
+
+.facilities-underline {
+  width: 260px;
+  height: 5px;
+  margin: 8px 0 20px;
+  background: #E8A414;
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+
+.facilities-hero-content p {
+  max-width: 380px;
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+.facilities-primary-btn {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  background: #85182A;
+  color: #fff;
+  padding: 13px 22px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.25s;
+}
+
+.facilities-primary-btn:hover {
+  background: #650F1C;
+  transform: translateY(-2px);
+}
+
+.facilities-hero-image {
+  height: 290px;
+  position: relative;
+  border: 3px solid #E8A414;
+  border-radius: 35px 55px 35px 55px;
+  overflow: hidden;
+  transform: rotate(1deg);
+  box-shadow: 0 8px 20px rgba(120, 50, 20, 0.12);
+}
+
+.facilities-hero-image img {
+  object-fit: cover;
+}
+
+/* SECTION HEADING */
+
+.facilities-list-section,
+.study-spaces-section {
+  max-width: 1200px;
+  margin: auto;
+  padding: 15px 30px 35px;
+}
+
+.facilities-section-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.facilities-section-heading h2 {
+  font-size: clamp(30px, 3.5vw, 43px);
+  display: inline-block;
+}
+
+.facilities-underline.center {
+  margin: 7px auto 12px;
+  width: 230px;
+}
+
+.facilities-section-heading p {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* FACILITY CARDS */
+
+.facilities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.facility-card {
+  min-height: 155px;
+  padding: 20px 14px;
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 250, 245, 0.55);
+  border: 1px solid #F4D9C1;
+  border-radius: 22px;
+
+  box-shadow: 0 4px 12px rgba(130, 70, 35, 0.07);
+  transition: 0.25s;
+}
+
+.facility-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgba(130, 70, 35, 0.13);
+}
+
+.facility-icon {
+  width: 43px;
+  height: 43px;
+  margin-bottom: 12px;
+  color: #A4142B;
+}
+
+.facility-card h3 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  color: #85182A;
+  font-weight: 700;
+}
+
+.facility-card p {
+  margin: 0;
+  max-width: 190px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* STUDY SPACES */
+
+.study-spaces-section {
+  padding-top: 15px;
+  padding-bottom: 45px;
+}
+
+.study-spaces-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.study-space-card {
+  background: #FFFAF4;
+  padding: 5px;
+  border: 2px solid #E8A414;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: 0.25s;
+}
+
+.study-space-card:hover {
+  transform: translateY(-4px);
+}
+
+.study-space-image {
+  position: relative;
+  width: 100%;
+  height: 165px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.study-space-image img {
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.study-space-card:hover img {
+  transform: scale(1.05);
+}
+
+.study-space-card h3 {
+  margin: 10px 5px;
+  text-align: center;
+  color: #85182A;
+  font-size: 14px;
+}
+
+/* CTA */
+
+.facilities-cta {
+  max-width: 1120px;
+  margin: 0 auto 35px;
+  padding: 22px 45px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+
+  background: #85182A;
+  border-radius: 30px;
+  color: #FFF0DF;
+
+  box-shadow: 0 5px 15px rgba(100, 15, 25, 0.15);
+}
+
+.facilities-cta-message h2 {
+  margin: 0 0 5px;
+  font-family: "Kalam", cursive;
+  font-size: 27px;
+  color: #FFF0DF;
+}
+
+.facilities-cta-message p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.facilities-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 25px;
+  border-radius: 30px;
+  background: #F4B51B;
+  color: #24180A;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: 0.25s;
+}
+
+.facilities-cta-button:hover {
+  background: #FFD04A;
+  transform: translateY(-2px);
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .facilities-hero {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .facilities-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .study-spaces-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .facilities-cta {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .facilities-hero {
+    grid-template-columns: 1fr;
+    padding: 30px 18px;
+  }
+
+  .facilities-hero-content h1 {
+    font-size: 38px;
+  }
+
+  .facilities-hero-content p {
+    font-size: 14px;
+  }
+
+  .facilities-hero-image {
+    height: 220px;
+  }
+
+  .facilities-list-section,
+  .study-spaces-section {
+    padding: 20px 15px;
+  }
+
+  .facilities-section-heading h2 {
+    font-size: 30px;
+  }
+
+  .facilities-section-heading p {
+    font-size: 12px;
+  }
+
+  .facilities-grid {
+    gap: 10px;
+  }
+
+  .facility-card {
+    min-height: 145px;
+    padding: 15px 8px;
+  }
+
+  .facility-card h3 {
+    font-size: 13px;
+  }
+
+  .facility-card p {
+    font-size: 11px;
+  }
+
+  .study-spaces-grid {
+    gap: 10px;
+  }
+
+  .study-space-image {
+    height: 125px;
+  }
+
+  .study-space-card h3 {
+    font-size: 12px;
+  }
+
+  .facilities-cta {
+    margin: 10px 15px 25px;
+    padding: 22px 18px;
+    flex-direction: column;
+    text-align: center;
+    border-radius: 22px;
+  }
+
+  .facilities-cta-message h2 {
+    font-size: 22px;
+  }
+
+  .facilities-cta-message p {
+    font-size: 13px;
+  }
+}
