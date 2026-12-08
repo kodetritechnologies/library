@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 340" fill="none">
+  <g stroke="#C99A62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Main Palace -->
+    <path d="M35 325V155H185V325"/>
+    <path d="M25 155H195L185 140H35L25 155Z"/>
+    <path d="M45 140V115L110 65L175 115V140"/>
+    <path d="M55 115L110 50L165 115"/>
+    <path d="M110 50V22"/>
+    <path d="M103 22H117"/>
+
+    <!-- Palace Windows -->
+    <path d="M50 180V155H75V180"/>
+    <path d="M145 180V155H170V180"/>
+    <path d="M55 180V165Q62 150 70 165V180"/>
+    <path d="M150 180V165Q157 150 165 165V180"/>
+
+    <!-- Central Entrance -->
+    <path d="M80 325V250Q80 205 110 205Q140 205 140 250V325"/>
+    <path d="M90 325V250Q90 220 110 220Q130 220 130 250V325"/>
+
+    <!-- Balcony -->
+    <path d="M30 205H190M35 210H185"/>
+    <path d="M45 185V205M65 185V205M85 185V205"/>
+    <path d="M135 185V205M155 185V205M175 185V205"/>
+
+    <!-- Left Tower -->
+    <path d="M10 325V115L25 95L40 115V325"/>
+    <path d="M10 115H40"/>
+    <path d="M15 95V65L25 45L35 65V95"/>
+    <path d="M20 65H30M25 45V30"/>
+
+    <!-- Right Tower -->
+    <path d="M180 325V115L195 95L210 115V325"/>
+    <path d="M180 115H210"/>
+    <path d="M185 95V65L195 45L205 65V95"/>
+    <path d="M190 65H200M195 45V30"/>
+
+    <!-- Decorative Details -->
+    <path d="M95 110H125M100 100H120"/>
+    <path d="M100 130V140M110 130V140M120 130V140"/>
+    <path d="M15 240H35M185 240H205"/>
+    <path d="M5 325H215"/>
+
+  </g>
+</svg>
