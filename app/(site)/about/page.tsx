@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HiSparkles } from "react-icons/hi2";
 
 import {
   Clock,
@@ -85,7 +86,7 @@ export default function Page() {
           <div className="about-underline" />
 
           <p>
-            Vikramaditya Library is a premium study space
+            Apna Abhyas Indore is a premium study space
             in the heart of Indore, designed to help students
             achieve their goals with the right environment,
             resources and support.
@@ -108,7 +109,7 @@ export default function Page() {
 
           <Image
             src="/images/about-hero.jpg"
-            alt="Students studying in Vikramaditya Library"
+            alt="Students studying in Apna Abhyas Indore"
             fill
             priority
             sizes="(max-width: 768px) 100vw, 55vw"
@@ -131,7 +132,7 @@ export default function Page() {
 
           <Image
             src="/images/about-building.jpg"
-            alt="Vikramaditya Library building"
+            alt="Apna Abhyas Indore building"
             fill
             sizes="(max-width: 768px) 100vw, 35vw"
           />
@@ -145,7 +146,7 @@ export default function Page() {
           <div className="about-underline" />
 
           <p>
-            Vikramaditya Library was founded with a simple
+            Apna Abhyas Indore was founded with a simple
             vision — to provide a peaceful, well-equipped
             and inspiring space for students in Indore.
           </p>
@@ -164,7 +165,9 @@ export default function Page() {
         </div>
 
         <div className="about-story-decoration">
-          <span>✦</span>
+          <span>
+            <HiSparkles />
+          </span>
         </div>
 
       </section>
@@ -237,7 +240,7 @@ export default function Page() {
                 <h3>Our Vision</h3>
 
                 <p>
-                  To be Indore's most trusted and preferred
+                  To be Indore&apos;s most trusted and preferred
                   study library for learners of all kinds.
                 </p>
               </div>
@@ -306,7 +309,7 @@ export default function Page() {
           <h2>Join Our Library Today!</h2>
 
           <p>
-            Be a part of Indore's most loved study space
+            Be a part of Indore&apos;s most loved study space
           </p>
 
         </div>

@@ -1,0 +1,196 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import dbConnect from "@/lib/db/dbConnect";
+import PaymentConfig from "@/lib/db/models/PaymentConfig";
+import Booking from "@/lib/db/models/Booking";
+import Payment from "@/lib/db/models/Payment";
+import Coupon from "@/lib/db/models/Coupon";
+import { resolvePaymentMode } from "@/lib/payment-mode";
+import { getTodayIso } from "@/lib/booking-utils";
+
+function makeReceiptNumber(): string {
+  const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `AAI-${ymd}-${rand}`;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      dbBookingId,
+      isDemo,
+    } = body;
+
+    if (!isDemo && (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature)) {
+      return NextResponse.json(
+        { success: false, error: "Missing required Razorpay verification parameters" },
+        { status: 400 }
+      );
+    }
+
+    await dbConnect();
+    const settings = await PaymentConfig.findOne({ provider: "razorpay" }).lean();
+    const isLive = resolvePaymentMode(settings?.mode) === "live";
+
+    const booking = dbBookingId
+      ? await Booking.findById(dbBookingId)
+      : await Booking.findOne({ razorpayOrderId: razorpay_order_id });
+
+    if (!booking) {
+      return NextResponse.json(
+        { success: false, error: "Booking not found" },
+        { status: 404 }
+      );
+    }
+
+    if (isDemo) {
+      if (isLive) {
+        return NextResponse.json(
+          { success: false, error: "Demo payment is disabled in LIVE mode." },
+          { status: 403 }
+        );
+      }
+      if (!booking.isDemoOrder) {
+        return NextResponse.json(
+          { success: false, error: "Invalid demo order." },
+          { status: 400 }
+        );
+      }
+
+      const paidNow = Math.max(
+        0,
+        booking.planPrice - (booking.discount || 0) - (booking.amountPaid || 0)
+      );
+      const demoPayId = razorpay_payment_id || `demo_pay_${Date.now()}`;
+      booking.status = "confirmed";
+      booking.paymentStatus = "paid";
+      booking.paymentMode = "Online";
+      booking.amountPaid = booking.planPrice - (booking.discount || 0);
+      booking.razorpayPaymentId = demoPayId;
+      await booking.save();
+
+      if (paidNow > 0) {
+        await Payment.create({
+          receiptNumber: makeReceiptNumber(),
+          bookingId: String(booking._id),
+          customerId: booking.customerId,
+          customerName: booking.customerName,
+          customerEmail: booking.customerEmail,
+          customerPhone: booking.customerPhone,
+          planName: booking.planName,
+          seatNumber: booking.seatNumber,
+          amount: paidNow,
+          discount: booking.discount || 0,
+          securityDeposit: booking.securityDeposit || 0,
+          paymentMode: "Online",
+          transactionRef: demoPayId,
+          status: "paid",
+          paidAt: getTodayIso(),
+          notes: "Razorpay Test/Demo online payment",
+          collectedBy: "Razorpay (Demo)",
+        });
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Demo payment verified! Your seat is confirmed.",
+        booking,
+      });
+    }
+
+    const keySecret =
+      (isLive ? settings?.liveKeySecret : settings?.testKeySecret) ||
+      (isLive
+        ? process.env.RAZORPAY_LIVE_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET
+        : process.env.RAZORPAY_TEST_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET) ||
+      "";
+
+    if (!keySecret) {
+      return NextResponse.json(
+        { success: false, error: "Secret key not configured for signature verification" },
+        { status: 500 }
+      );
+    }
+
+    const text = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const expectedSignature = crypto
+      .createHmac("sha256", keySecret.trim())
+      .update(text)
+      .digest("hex");
+
+    const expectedBuf = Buffer.from(expectedSignature, "hex");
+    const receivedBuf = Buffer.from(String(razorpay_signature), "hex");
+    const signatureValid =
+      expectedBuf.length === receivedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, receivedBuf);
+
+    if (!signatureValid) {
+      booking.notes = `${booking.notes ? booking.notes + " | " : ""}Signature verification failed`;
+      await booking.save();
+      return NextResponse.json(
+        { success: false, error: "Payment verification failed: Invalid signature." },
+        { status: 400 }
+      );
+    }
+
+    const paidNow = Math.max(
+      0,
+      booking.planPrice - (booking.discount || 0) - (booking.amountPaid || 0)
+    );
+    booking.status = "confirmed";
+    booking.paymentStatus = "paid";
+    booking.paymentMode = "Online";
+    booking.amountPaid = booking.planPrice - (booking.discount || 0);
+    booking.razorpayPaymentId = razorpay_payment_id;
+    await booking.save();
+
+    const existingPayment = await Payment.findOne({
+      transactionRef: razorpay_payment_id,
+    }).lean();
+
+    if (paidNow > 0 && !existingPayment) {
+      await Payment.create({
+        receiptNumber: makeReceiptNumber(),
+        bookingId: String(booking._id),
+        customerId: booking.customerId,
+        customerName: booking.customerName,
+        customerEmail: booking.customerEmail,
+        customerPhone: booking.customerPhone,
+        planName: booking.planName,
+        seatNumber: booking.seatNumber,
+        amount: paidNow,
+        discount: booking.discount || 0,
+        securityDeposit: booking.securityDeposit || 0,
+        paymentMode: "Online",
+        transactionRef: razorpay_payment_id,
+        status: "paid",
+        paidAt: getTodayIso(),
+        notes: `Razorpay online payment (${razorpay_order_id})`,
+        collectedBy: "Razorpay",
+      });
+
+      const couponMatch = String(booking.notes || "").match(/Coupon:\s*([A-Z0-9_-]+)/i);
+      if (couponMatch?.[1]) {
+        await Coupon.updateOne(
+          { code: couponMatch[1].toUpperCase() },
+          { $inc: { usedCount: 1 } }
+        );
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Payment verified! Your seat is confirmed.",
+      booking,
+    });
+  } catch (error: unknown) {
+    console.error("RAZORPAY VERIFY ERROR:", error);
+    const message =
+      error instanceof Error ? error.message : "Failed to verify payment";
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  }
+}

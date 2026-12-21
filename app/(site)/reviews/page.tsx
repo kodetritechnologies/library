@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -17,77 +17,44 @@ import {
 } from "lucide-react";
 
 import "./reviews.css";
+import { notifyError, notifySuccess } from "@/lib/helpers/toast";
+import {
+  isValidEmail,
+  validateReviewItem,
+  type ValidationErrors,
+} from "@/lib/settings-validation";
 
-const reviews = [
-  {
-    id: 1,
-    name: "Ankit Sharma",
-    role: "MPPSC Aspirant",
-    rating: 5,
-    date: "Student Review",
-    message:
-      "Vikramaditya Library ka environment bahut hi peaceful hai. Study karne ke liye best place in Indore!",
-    initial: "A",
-  },
-  {
-    id: 2,
-    name: "Rahul Verma",
-    role: "Competitive Exam Student",
-    rating: 5,
-    date: "Student Review",
-    message:
-      "Yahan ka environment bahut accha hai. Comfortable seating aur peaceful atmosphere ki wajah se focus bana rehta hai.",
-    initial: "R",
-  },
-  {
-    id: 3,
-    name: "Priya Sharma",
-    role: "College Student",
-    rating: 5,
-    date: "Student Review",
-    message:
-      "Library ka setup kaafi impressive hai. AC, Wi-Fi aur individual desks padhai ko comfortable bana dete hain.",
-    initial: "P",
-  },
-  {
-    id: 4,
-    name: "Amit Patel",
-    role: "UPSC Aspirant",
-    rating: 4,
-    date: "Student Review",
-    message:
-      "A peaceful place to study. Facilities achhi hain aur long study sessions ke liye comfortable environment hai.",
-    initial: "A",
-  },
-  {
-    id: 5,
-    name: "Neha Jain",
-    role: "CA Student",
-    rating: 5,
-    date: "Student Review",
-    message:
-      "Mujhe yahan ka disciplined environment bahut pasand hai. Personal study space hone se concentration achha rehta hai.",
-    initial: "N",
-  },
-  {
-    id: 6,
-    name: "Vikas Singh",
-    role: "Government Exam Aspirant",
-    rating: 4,
-    date: "Student Review",
-    message:
-      "Good study space with useful facilities. Overall experience kaafi achha raha.",
-    initial: "V",
-  },
-];
+interface ReviewItem {
+  id: string;
+  name: string;
+  role: string;
+  image?: string;
+  rating: number;
+  message: string;
+  initial: string;
+}
 
 const filters = ["All Reviews", "5 Star", "4 Star", "3 Star"];
+const REVIEWS_PER_PAGE = 6;
 
 export default function Page() {
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [studentCategories, setStudentCategories] = useState<string[]>([]);
   const [activeFilter, setActiveFilter] = useState("All Reviews");
-  const [showForm, setShowForm] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalFiltered, setTotalFiltered] = useState(0);
+  const [totalApproved, setTotalApproved] = useState(0);
+  const [dbAvgRating, setDbAvgRating] = useState("5.0");
+  const [loadingReviews, setLoadingReviews] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [rating, setRating] = useState(5);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [loggedUser, setLoggedUser] = useState<{
+    name: string;
+    email: string;
+    avatar?: string;
+  } | null>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -95,17 +62,197 @@ export default function Page() {
     role: "",
     message: "",
   });
+  const [formErrors, setFormErrors] = useState<ValidationErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  const filteredReviews = reviews.filter((review) => {
-    if (activeFilter === "All Reviews") return true;
+  const validateForm = (
+    data: { name: string; email: string; role: string; message: string },
+    starRating: number
+  ): ValidationErrors => {
+    const effectiveName = loggedUser?.name || data.name.trim() || "Guest User";
+    const errs = validateReviewItem({
+      name: effectiveName,
+      role: data.role,
+      rating: starRating,
+      message: data.message,
+    });
+    if (!loggedUser && data.name.trim() && data.name.trim().length < 2) {
+      errs.name = "Name must be at least 2 characters.";
+    }
+    if (data.email.trim() && !isValidEmail(data.email.trim())) {
+      errs.email = "Enter a valid email address.";
+    }
+    return errs;
+  };
 
-    return review.rating === Number(activeFilter.charAt(0));
-  });
+  const errFor = (k: string) => (touched[k] && formErrors[k] ? formErrors[k] : "");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data?.user) {
+          setLoggedUser({
+            name: data.user.name || "",
+            email: data.user.email || "",
+            avatar: data.user.avatar || "",
+          });
+          setFormData((prev) => ({
+            ...prev,
+            name: data.user.name || prev.name,
+            email: data.user.email || prev.email,
+          }));
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/categories?type=review&active=true", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const names: string[] = (json?.data || [])
+          .map((c: { name?: string }) => String(c.name || "").trim())
+          .filter(Boolean);
+        setStudentCategories(names);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mapReviewDocs = (
+    docs: {
+      _id: string;
+      name: string;
+      role?: string;
+      image?: string;
+      rating: number;
+      message: string;
+    }[]
+  ): ReviewItem[] =>
+    docs.map((d) => ({
+      id: String(d._id),
+      name: d.name,
+      role: d.role || "Student",
+      image: d.image || "",
+      rating: d.rating || 5,
+      message: d.message,
+      initial: (d.name || "S").charAt(0).toUpperCase(),
+    }));
+
+  // Fetch paginated reviews when filter changes
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams({
+      status: "approved",
+      page: "1",
+      count: String(REVIEWS_PER_PAGE),
+    });
+    if (activeFilter !== "All Reviews") {
+      params.set("rating", String(Number(activeFilter.charAt(0))));
+    }
+
+    fetch(`/api/testimonials?${params.toString()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((res) => {
+        if (!active) return;
+        const docs = res?.data?.data || [];
+        setReviews(mapReviewDocs(docs));
+        setPage(1);
+        setTotalFiltered(Number(res?.data?.totalData ?? docs.length));
+        if (res?.data?.summary) {
+          setTotalApproved(Number(res.data.summary.totalApproved || 0));
+          setDbAvgRating(String(res.data.summary.avgRating || "5.0"));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingReviews(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeFilter]);
+
+  const handleLoadMore = async () => {
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const params = new URLSearchParams({
+        status: "approved",
+        page: String(nextPage),
+        count: String(REVIEWS_PER_PAGE),
+      });
+      if (activeFilter !== "All Reviews") {
+        params.set("rating", String(Number(activeFilter.charAt(0))));
+      }
+      const res = await fetch(`/api/testimonials?${params.toString()}`, {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      const docs = json?.data?.data || [];
+      setReviews((prev) => [...prev, ...mapReviewDocs(docs)]);
+      setPage(nextPage);
+      setTotalFiltered(Number(json?.data?.totalData ?? totalFiltered));
+    } catch {
+      notifyError("Failed to load more reviews.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const avgRating = dbAvgRating;
+  const filteredReviews = reviews;
+  const hasMore = reviews.length < totalFiltered;
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const errs = validateForm(formData, rating);
+    setTouched({ name: true, email: true, role: true, message: true, rating: true });
+    setFormErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      return;
+    }
 
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const payload = {
+        ...formData,
+        name: loggedUser?.name || formData.name.trim() || "Guest User",
+        email: loggedUser?.email || formData.email.trim(),
+        image: loggedUser?.avatar || undefined,
+        rating,
+      };
+      const res = await fetch("/api/testimonials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSubmitted(true);
+        setFormErrors({});
+        setTouched({});
+        notifySuccess(data.message || "Review submitted!");
+        setFormData({
+          name: loggedUser?.name || "",
+          email: loggedUser?.email || "",
+          role: "",
+          message: "",
+        });
+      } else {
+        if (data.errors) setFormErrors(data.errors);
+        notifyError(data.message || "Failed to submit review.");
+      }
+    } catch {
+      notifyError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -128,9 +275,9 @@ export default function Page() {
           <div className="reviews-underline" />
 
           <p>
-            Every student's journey matters to us.
+            Every student&apos;s journey matters to us.
             Read what our students say about their
-            learning experience at Vikramaditya Library.
+            learning experience at Apna Abhyas Indore.
           </p>
 
           <div className="reviews-hero-rating">
@@ -140,13 +287,18 @@ export default function Page() {
               ))}
             </div>
 
-            <strong>4.8/5</strong>
+            <strong>{avgRating}/5</strong>
             <span>Student Satisfaction</span>
           </div>
 
           <button
+            type="button"
             className="reviews-primary-btn"
-            onClick={() => setShowForm(true)}
+            onClick={() => {
+              document
+                .getElementById("write-review")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
           >
             Write a Review
             <ArrowRight size={17} />
@@ -157,8 +309,8 @@ export default function Page() {
         <div className="reviews-hero-image">
 
           <Image
-            src="/images/about-illustration.jpg"
-            alt="Student studying at Vikramaditya Library"
+            src="/images/reviews-hero.jpg"
+            alt="Student studying at Apna Abhyas Indore"
             fill
             priority
             sizes="(max-width: 768px) 100vw, 55vw"
@@ -167,7 +319,7 @@ export default function Page() {
           <div className="reviews-image-badge">
             <Star size={21} fill="currentColor" />
             <div>
-              <strong>4.8/5</strong>
+              <strong>{avgRating}/5</strong>
               <span>Happy Students</span>
             </div>
           </div>
@@ -182,15 +334,15 @@ export default function Page() {
         <div className="reviews-stat-item">
           <Users size={34} />
           <div>
-            <strong>500+</strong>
-            <span>Happy Students</span>
+            <strong>{totalApproved > 0 ? `${totalApproved}+` : "—"}</strong>
+            <span>Verified Reviews</span>
           </div>
         </div>
 
         <div className="reviews-stat-item">
           <Star size={34} fill="currentColor" />
           <div>
-            <strong>4.8/5</strong>
+            <strong>{avgRating}/5</strong>
             <span>Average Rating</span>
           </div>
         </div>
@@ -274,13 +426,25 @@ export default function Page() {
               </div>
 
               <p className="review-message">
-                "{review.message}"
+                &ldquo;{review.message}&rdquo;
               </p>
 
               <div className="review-author">
 
-                <div className="review-avatar">
-                  {review.initial}
+                <div
+                  className="review-avatar"
+                  style={review.image ? { overflow: "hidden", padding: 0 } : undefined}
+                >
+                  {review.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={review.image}
+                      alt={review.name}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    review.initial
+                  )}
                 </div>
 
                 <div className="review-author-info">
@@ -300,9 +464,26 @@ export default function Page() {
 
         </div>
 
-        {filteredReviews.length === 0 && (
+        {loadingReviews ? (
+          <div className="reviews-empty">Loading reviews...</div>
+        ) : filteredReviews.length === 0 ? (
           <div className="reviews-empty">
             No reviews found for this rating.
+          </div>
+        ) : null}
+
+        {!loadingReviews && hasMore && (
+          <div style={{ display: "flex", justifyContent: "center", marginTop: 28 }}>
+            <button
+              type="button"
+              className="reviews-primary-btn"
+              disabled={loadingMore}
+              onClick={handleLoadMore}
+            >
+              {loadingMore
+                ? "Loading..."
+                : `Load More Reviews (${totalFiltered - reviews.length} more)`}
+            </button>
           </div>
         )}
 
@@ -345,8 +526,8 @@ export default function Page() {
               <h3>Thank You!</h3>
 
               <p>
-                Thank you for sharing your experience.
-                Your review form has been submitted locally.
+                Thank you for sharing your experience! Your review has been
+                submitted and will appear publicly once approved by our team.
               </p>
 
               <button
@@ -368,11 +549,15 @@ export default function Page() {
 
           ) : (
 
-            <form onSubmit={handleSubmit} className="write-review-form">
+            <form onSubmit={handleSubmit} className="write-review-form" noValidate>
 
               <h3>Write Your Review</h3>
 
-              <p>Tell us about your library experience.</p>
+              <p>
+                {loggedUser
+                  ? `Submitting as ${loggedUser.name}`
+                  : "Submitting as Guest User (or enter your name below)."}
+              </p>
 
               <div className="review-rating-input">
 
@@ -401,36 +586,62 @@ export default function Page() {
 
                 <div className="review-field">
                   <label htmlFor="review-name">
-                    Your Name *
+                    Your Name {loggedUser ? "" : "(Optional)"}
                   </label>
 
                   <input
                     id="review-name"
                     type="text"
-                    placeholder="Enter your name"
-                    required
+                    placeholder="Guest User"
+                    readOnly={Boolean(loggedUser)}
                     value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
+                    style={errFor("name") ? { borderColor: "#b91c1c" } : undefined}
+                    onChange={(e) => {
+                      const next = { ...formData, name: e.target.value };
+                      setFormData(next);
+                      setTouched((p) => ({ ...p, name: true }));
+                      setFormErrors(validateForm(next, rating));
+                    }}
+                    onBlur={() => {
+                      setTouched((p) => ({ ...p, name: true }));
+                      setFormErrors(validateForm(formData, rating));
+                    }}
                   />
+                  {errFor("name") && (
+                    <span style={{ color: "#b91c1c", fontSize: "0.78rem", marginTop: 4, display: "block" }}>
+                      {errFor("name")}
+                    </span>
+                  )}
                 </div>
 
                 <div className="review-field">
                   <label htmlFor="review-email">
-                    Email Address *
+                    Email Address (Optional)
                   </label>
 
                   <input
                     id="review-email"
                     type="email"
                     placeholder="Enter your email"
-                    required
+                    readOnly={Boolean(loggedUser)}
                     value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
+                    style={errFor("email") ? { borderColor: "#b91c1c" } : undefined}
+                    onChange={(e) => {
+                      const next = { ...formData, email: e.target.value };
+                      setFormData(next);
+                      setTouched((p) => ({ ...p, email: true }));
+                      setFormErrors(validateForm(next, rating));
+                    }}
+                    onBlur={() => {
+                      setTouched((p) => ({ ...p, email: true }));
+                      setFormErrors(validateForm(formData, rating));
+                    }}
                   />
+                  {errFor("email") && (
+                    <span style={{ color: "#b91c1c", fontSize: "0.78rem", marginTop: 4, display: "block" }}>
+                      {errFor("email")}
+                    </span>
+                  )}
                 </div>
 
                 <div className="review-field">
@@ -446,37 +657,55 @@ export default function Page() {
                     }
                   >
                     <option value="">Select Category</option>
-                    <option value="School Student">School Student</option>
-                    <option value="College Student">College Student</option>
-                    <option value="Competitive Exam Aspirant">
-                      Competitive Exam Aspirant
-                    </option>
-                    <option value="Other">Other</option>
+                    {studentCategories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="review-field">
-                  <label htmlFor="review-message">
-                    Your Experience *
+                  <label
+                    htmlFor="review-message"
+                    style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+                  >
+                    <span>Your Experience *</span>
+                    <span style={{ fontSize: "0.72rem", color: "#7c6252", fontWeight: 500 }}>
+                      {formData.message.trim().length} / 1000
+                    </span>
                   </label>
 
                   <textarea
                     id="review-message"
                     rows={5}
-                    placeholder="Share your experience..."
-                    required
+                    maxLength={1000}
+                    placeholder="Share your experience (minimum 10 characters)..."
                     value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
+                    style={errFor("message") ? { borderColor: "#b91c1c" } : undefined}
+                    onChange={(e) => {
+                      const next = { ...formData, message: e.target.value };
+                      setFormData(next);
+                      setTouched((p) => ({ ...p, message: true }));
+                      setFormErrors(validateForm(next, rating));
+                    }}
+                    onBlur={() => {
+                      setTouched((p) => ({ ...p, message: true }));
+                      setFormErrors(validateForm(formData, rating));
+                    }}
                   />
+                  {errFor("message") && (
+                    <span style={{ color: "#b91c1c", fontSize: "0.78rem", marginTop: 4, display: "block" }}>
+                      {errFor("message")}
+                    </span>
+                  )}
                 </div>
 
               </div>
 
-              <button type="submit" className="review-submit-btn">
+              <button type="submit" className="review-submit-btn" disabled={submitting}>
                 <Send size={18} />
-                Submit Review
+                {submitting ? "Submitting..." : "Submit Review"}
                 <ArrowRight size={17} />
               </button>
 

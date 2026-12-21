@@ -1,54 +1,65 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import type { Swiper as SwiperInstance } from "swiper";
-import {
-  FaStar,
-  FaBullhorn,
-} from "react-icons/fa";
+import { FaStar, FaBullhorn } from "react-icons/fa";
 
 import "swiper/css";
 
-const testimonials = [
+interface ReviewItem {
+  _id?: string;
+  name: string;
+  role: string;
+  message: string;
+  rating: number;
+  image?: string;
+}
+
+const fallbackTestimonials: ReviewItem[] = [
   {
     name: "Ankit Sharma",
     role: "MPPSC Aspirant",
-    review:
-      "Vikramaditya Library ka environment bahut hi peaceful hai. Study karne ka best place in Indore!",
-    image: "/images/user.jpg",
-  },
-  {
-    name: "Student Review",
-    role: "Competitive Exam Aspirant",
-    review:
-      "Yahan ka peaceful environment aur comfortable seating focused study ke liye bahut helpful hai.",
-    image: "/images/user.jpg",
-  },
-  {
-    name: "Student Review",
-    role: "Library Member",
-    review:
-      "Library ki facilities aur study atmosphere kaafi achha hai. Preparation ke liye perfect place.",
+    message:
+      "Apna Abhyas Indore offers a remarkably peaceful environment. One of the best study spaces in Indore!",
+    rating: 5,
     image: "/images/user.jpg",
   },
 ];
 
 export default function TestimonialsCTASection() {
   const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
+  const [testimonials, setTestimonials] =
+    useState<ReviewItem[]>(fallbackTestimonials);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/testimonials?status=approved&count=10")
+      .then((res) => res.json())
+      .then((res) => {
+        const docs = res?.data?.data;
+        if (active && Array.isArray(docs) && docs.length > 0) {
+          setTestimonials(docs);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="testimonial-cta-section">
       <div className="testimonial-cta-container">
-
         {/* TESTIMONIAL SLIDER */}
         <div className="testimonial-panel">
           <Swiper
             modules={[Autoplay]}
             onSwiper={setSwiper}
-            loop
+            loop={testimonials.length > 1}
             autoplay={{
               delay: 4000,
               disableOnInteraction: false,
@@ -58,12 +69,11 @@ export default function TestimonialsCTASection() {
             slidesPerView={1}
           >
             {testimonials.map((testimonial, index) => (
-              <SwiperSlide key={`${testimonial.name}-${index}`}>
+              <SwiperSlide key={testimonial._id || `${testimonial.name}-${index}`}>
                 <div className="testimonial-slide">
-
                   <div className="testimonial-avatar">
                     <Image
-                      src={testimonial.image}
+                      src={testimonial.image || "/images/user.jpg"}
                       alt={testimonial.name}
                       fill
                       sizes="90px"
@@ -74,12 +84,14 @@ export default function TestimonialsCTASection() {
                     <h2>What Our Students Say</h2>
 
                     <div className="testimonial-stars">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <FaStar key={i} />
-                      ))}
+                      {Array.from({ length: testimonial.rating || 5 }).map(
+                        (_, i) => (
+                          <FaStar key={i} />
+                        )
+                      )}
                     </div>
 
-                    <p>“{testimonial.review}”</p>
+                    <p>“{testimonial.message}”</p>
 
                     <div className="testimonial-author">
                       – {testimonial.name}, {testimonial.role}
@@ -112,28 +124,21 @@ export default function TestimonialsCTASection() {
 
         {/* JOIN CTA */}
         <div className="join-cta-panel">
-          <FaBullhorn className="join-cta-megaphone" />
+          <div className="join-cta-left">
+            <span className="join-cta-icon-wrap" aria-hidden="true">
+              <FaBullhorn className="join-cta-megaphone" />
+            </span>
 
-          <div className="join-cta-text">
-            <h2>Ready to Join?</h2>
-            <p>Book Your Seat Today!</p>
-
-            <a href="/contact" className="join-whatsapp-link">
-              Or WhatsApp Us
-              <Image
-                src="/images/whatsapp.png"
-                alt="WhatsApp"
-                width={15}
-                height={15}
-              />
-            </a>
+            <div className="join-cta-text">
+              <h2>Ready to Join?</h2>
+              <p>Book Your Seat Today!</p>
+            </div>
           </div>
 
-          <a href="/contact" className="join-cta-button">
-            Contact Us <span>→</span>
-          </a>
+          <Link href="/seats" className="join-cta-button">
+            Join Now <span>→</span>
+          </Link>
         </div>
-
       </div>
     </section>
   );

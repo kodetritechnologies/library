@@ -1,11 +1,17 @@
-import mongoose, { Schema, Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
+import type { AppModel } from "./paginate";
 
 export interface IAdmin {
-  key: string;
+  key?: string;
   name: string;
   email: string;
+  password: string;
+  role: "admin" | "staff";
+  isActive?: boolean;
   otp?: string;
   otpExpiresAt?: Date;
+  deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -14,16 +20,13 @@ const AdminSchema = new Schema<IAdmin>(
   {
     key: {
       type: String,
-      required: true,
-      unique: true,
+      trim: true,
     },
-
     name: {
       type: String,
       required: true,
       trim: true,
     },
-
     email: {
       type: String,
       required: true,
@@ -31,22 +34,40 @@ const AdminSchema = new Schema<IAdmin>(
       lowercase: true,
       trim: true,
     },
-
-    otp: {
+    password: {
       type: String,
+      required: true,
     },
-
-    otpExpiresAt: {
-      type: Date,
+    role: {
+      type: String,
+      enum: ["admin", "staff"],
+      default: "admin",
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    otp: { type: String },
+    otpExpiresAt: { type: Date },
+    deletedAt: { type: Date, default: null },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-const Admin: Model<IAdmin> =
-  mongoose.models.Admin ||
-  mongoose.model<IAdmin>("Admin", AdminSchema);
+AdminSchema.plugin(mongoosePaginate);
+
+const existingAdminModel = mongoose.models.Admin as AppModel<IAdmin> | undefined;
+if (
+  existingAdminModel &&
+  (!existingAdminModel.schema.path("isActive") ||
+    !existingAdminModel.schema.path("otp") ||
+    !existingAdminModel.schema.path("otpExpiresAt"))
+) {
+  delete mongoose.models.Admin;
+}
+
+const Admin: AppModel<IAdmin> =
+  (mongoose.models.Admin as AppModel<IAdmin>) ||
+  mongoose.model<IAdmin, AppModel<IAdmin>>("Admin", AdminSchema);
 
 export default Admin;

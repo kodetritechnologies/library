@@ -1,118 +1,169 @@
 import Image from "next/image";
 import Link from "next/link";
-
-import {
-  MapPin,
-  Clock,
-} from "lucide-react";
-
+import { MapPin, Clock } from "lucide-react";
 import {
   FaInstagram,
   FaYoutube,
   FaWhatsapp,
   FaTelegramPlane,
+  FaHeart,
 } from "react-icons/fa";
+import dbConnect from "@/lib/db/dbConnect";
+import Setting from "@/lib/db/models/Setting";
 
-export default function SiteFooter() {
+function parseItems(items: string[] = []): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const row of items) {
+    const idx = row.indexOf("=");
+    if (idx > 0) out[row.slice(0, idx)] = row.slice(idx + 1);
+  }
+  return out;
+}
+
+export default async function SiteFooter() {
+  let info: Record<string, string> = {};
+  try {
+    await dbConnect();
+    const doc = await Setting.findOne({ slug: "library_info" }).lean();
+    info = parseItems(doc?.items || []);
+  } catch {}
+
+  const libraryName = info.libraryName || "Apna Abhyas Indore";
+  const address = info.address || "Bhawarkua, Indore (M.P.)";
+  const timings = info.timings || "Open 24x7";
+  const whatsapp = (info.whatsapp || "917311234567").replace(/\D/g, "");
+  const instagram = info.instagram || "https://instagram.com";
+  const youtube = info.youtube || "https://youtube.com";
+  const telegram = info.telegram || "https://t.me";
+
   return (
     <footer className="site-footer">
+      <div className="footer-top-accent" aria-hidden="true" />
 
-      <div className="footer-main">
-
-        <div className="footer-brand">
-          <Link href="/" className="footer-logo">
-            <Image
-              src="/images/vikramaditya-logo.svg"
-              alt="Vikramaditya Library"
-              width={210}
-              height={90}
-            />
-          </Link>
-        </div>
-
-        <div className="footer-column footer-links">
-          <h3>Quick Links</h3>
-
-          <nav>
-            <Link href="/">Home</Link>
-            <span>|</span>
-            <Link href="/about">About</Link>
-            <span>|</span>
-            <Link href="/facilities">Facilities</Link>
-
-            <br />
-
-            <Link href="/membership">Membership</Link>
-            <span>|</span>
-            <Link href="/gallery">Gallery</Link>
-            <span>|</span>
-            <Link href="/contact">Contact</Link>
-          </nav>
-        </div>
-
-        <div className="footer-column footer-social">
-          <h3>Follow Us</h3>
-
-          <div className="footer-social-icons">
-            <a href="#" aria-label="Instagram">
-              <FaInstagram />
-            </a>
-
-            <a href="#" aria-label="YouTube">
-              <FaYoutube />
-            </a>
-
-            <a href="#" aria-label="WhatsApp">
-              <FaWhatsapp />
-            </a>
-
-            <a href="#" aria-label="Telegram">
-              <FaTelegramPlane />
-            </a>
+      <div className="footer-inner">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <Link href="/" className="footer-logo" aria-label={libraryName}>
+              <Image
+                src="/images/Apna Abhyas Indore EdTech Logo.png"
+                alt={libraryName}
+                width={200}
+                height={64}
+                style={{ objectFit: "contain" }}
+              />
+            </Link>
+            <p className="footer-tagline">
+              Calm, focused self-study environment built for serious aspirants in Indore.
+            </p>
           </div>
-        </div>
 
-        <div className="footer-column footer-location">
-          <div className="footer-info-item">
-            <MapPin />
+          <div className="footer-column footer-links">
+            <h3>Quick Links</h3>
+            <nav aria-label="Footer navigation">
+              <Link href="/">Home</Link>
+              <Link href="/membership">Membership</Link>
+              <Link href="/about">About</Link>
+              <Link href="/gallery">Gallery</Link>
+              <Link href="/facilities">Facilities</Link>
+              <Link href="/reviews">Reviews</Link>
+              <Link href="/seats">Seats</Link>
+              <Link href="/contact">Contact</Link>
+            </nav>
+          </div>
 
-            <div>
-              <p>Bhawarkua, Indore (M.P.)</p>
+          <div className="footer-column footer-location">
+            <h3>Visit Us</h3>
+            <div className="footer-info-list">
+              <div className="footer-info-item">
+                <MapPin aria-hidden="true" />
+                <p>{address}</p>
+              </div>
+              <div className="footer-info-item">
+                <Clock aria-hidden="true" />
+                <p>{timings}</p>
+              </div>
             </div>
           </div>
 
-          <div className="footer-info-item">
-            <Clock />
+          <div className="footer-column footer-social">
+            <h3>Follow Us</h3>
+            <div className="footer-social-icons">
+              <a
+                href={instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="social-instagram"
+              >
+                <FaInstagram />
+              </a>
 
-            <div>
-              <p>Open 24x7</p>
+              <a
+                href={youtube}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="social-youtube"
+              >
+                <FaYoutube />
+              </a>
+
+              <a
+                href={`https://wa.me/${whatsapp}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp"
+                className="social-whatsapp"
+              >
+                <FaWhatsapp />
+              </a>
+
+              <a
+                href={telegram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Telegram"
+                className="social-telegram"
+              >
+                <FaTelegramPlane />
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="footer-palace">
+        <div className="footer-palace" aria-hidden="true">
           <Image
-            src="/images/footer-palace-transparent.png"
-            alt="Indore heritage palace illustration"
-            fill
-            sizes="(max-width: 768px) 100vw, 250px"
+            src="/images/footer-rajwada-premium.svg"
+            alt=""
+            width={420}
+            height={200}
+            priority={false}
           />
         </div>
-
       </div>
 
       <div className="footer-bottom">
-        <p>
-          © 2025 Vikramaditya Library. All rights reserved.
-        </p>
+        <div className="footer-bottom-inner">
+          <p className="footer-copy">
+            © {new Date().getFullYear()} {libraryName}. All rights reserved.
+          </p>
 
-        <span className="footer-bottom-divider">|</span>
+          <p className="footer-legal">
+            <Link href="/privacy">Privacy</Link>
+            <span className="footer-bottom-divider">•</span>
+            <Link href="/terms">Terms</Link>
+            <span className="footer-bottom-divider">•</span>
+            <Link href="/refund-policy">Refund Policy</Link>
+          </p>
 
-        <p>
-          Study Better. Grow Better. <span>♥</span>
-        </p>
+          <p className="footer-motto">
+            Study Better. Grow Better.{" "}
+            <span className="footer-heart" aria-hidden="true">
+              <FaHeart />
+            </span>
+          </p>
+        </div>
       </div>
-
     </footer>
   );
 }

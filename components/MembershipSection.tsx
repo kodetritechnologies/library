@@ -1,40 +1,31 @@
 import Image from "next/image";
-import {
-  FaClock,
-  FaSun,
-  FaCalendarAlt,
-  FaCrown,
-} from "react-icons/fa";
+import dbConnect from "@/lib/db/dbConnect";
+import { ensureSeeded } from "@/lib/seed";
+import Plan from "@/lib/db/models/Plan";
+import MembershipPlansSlider, {
+  type MembershipPlanItem,
+} from "./MembershipPlansSlider";
 
-const plans = [
-  {
-    name: "6 Hours Plan",
-    price: "₹600",
-    icon: FaClock,
-  },
-  {
-    name: "12 Hours Plan",
-    price: "₹900",
-    icon: FaSun,
-  },
-  {
-    name: "Full Day Plan",
-    price: "₹1,200",
-    icon: FaCalendarAlt,
-    featured: true,
-  },
-  {
-    name: "Premium Seat",
-    price: "₹1,500",
-    icon: FaCrown,
-  },
-];
+export default async function MembershipSection() {
+  await dbConnect();
+  await ensureSeeded();
 
-export default function MembershipSection() {
+  const docs = await Plan.find({ isActive: true, deletedAt: null })
+    .sort({ price: 1 })
+    .lean();
+
+  const plans: MembershipPlanItem[] = docs.map((p) => ({
+    id: String(p._id),
+    name: p.name,
+    price: Number(p.price || 0),
+    billingPeriod: p.billingPeriod || "Month",
+    icon: p.icon || "Clock",
+    isBestValue: Boolean(p.isBestValue),
+  }));
+
   return (
     <section className="membership-section">
       <div className="membership-container">
-
         {/* LEFT HEADING */}
         <div className="membership-intro">
           <h2>
@@ -53,61 +44,30 @@ export default function MembershipSection() {
           <div className="membership-arrow">↗</div>
         </div>
 
-        {/* MEMBERSHIP CARDS */}
-        <div className="membership-plans">
-          {plans.map((plan) => {
-            const Icon = plan.icon;
-
-            return (
-              <div
-                className={`membership-card ${
-                  plan.featured ? "featured" : ""
-                }`}
-                key={plan.name}
-              >
-                {plan.featured && (
-                  <span className="best-value">
-                    Best Value
-                  </span>
-                )}
-
-                <Icon className="membership-icon" />
-
-                <h3>{plan.name}</h3>
-
-                <div className="membership-price">
-                  <strong>{plan.price}</strong>
-                  <span>/ Month</span>
-                </div>
-
-                <a
-                  href="/contact"
-                  className="membership-button"
-                >
-                  Join Now <span>→</span>
-                </a>
-              </div>
-            );
-          })}
-        </div>
+        {/* MEMBERSHIP CARDS (Grid <= 4, Swiper Carousel > 4) */}
+        <MembershipPlansSlider plans={plans} />
 
         {/* RIGHT ILLUSTRATION */}
-        <div className="membership-art">
-          <h2>
-            Invest in
-            <span>your Goals</span>
-          </h2>
-
-          <div className="membership-art-underline" />
-
+        <div className="membership-art" style={{ justifyContent: "center" }}>
           <Image
             src="/images/membership-palace-illustration.png"
-            alt="Indore palace architectural illustration"
-            fill
-            sizes="(max-width: 768px) 100vw, 25vw"
+            alt="Invest in your Goals — Apna Abhyas Indore"
+            width={240}
+            height={230}
+            style={{
+              mixBlendMode: "multiply",
+              filter: "brightness(1.08) contrast(1.08)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 88% 88% at center, #000 62%, transparent 100%)",
+              maskImage:
+                "radial-gradient(ellipse 88% 88% at center, #000 62%, transparent 100%)",
+              objectFit: "contain",
+              width: "100%",
+              maxWidth: 250,
+              height: "auto",
+            }}
           />
         </div>
-
       </div>
     </section>
   );

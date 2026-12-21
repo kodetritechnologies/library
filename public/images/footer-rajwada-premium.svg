@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" fill="none" role="img" aria-label="Rajwada Palace, Indore">
+  <defs>
+    <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE69B" />
+      <stop offset="48%" stop-color="#F4B51B" />
+      <stop offset="100%" stop-color="#C88712" />
+    </linearGradient>
+    <linearGradient id="goldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F4B51B" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#F4B51B" stop-opacity="0.03" />
+    </linearGradient>
+    <linearGradient id="archShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5B0E1B" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#5B0E1B" stop-opacity="0.2" />
+    </linearGradient>
+    <radialGradient id="halo" cx="62%" cy="58%" r="48%">
+      <stop offset="0%" stop-color="#F4B51B" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#F4B51B" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#F4B51B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="baseFade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F4B51B" stop-opacity="0" />
+      <stop offset="18%" stop-color="#F4B51B" stop-opacity="0.55" />
+      <stop offset="88%" stop-color="#FFE69B" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#F4B51B" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle atmospheric golden halo behind central tower -->
+  <ellipse cx="268" cy="126" rx="145" ry="74" fill="url(#halo)" />
+
+  <!-- Subtle crescent & star accents in upper sky -->
+  <g fill="#FFE69B" opacity="0.45">
+    <circle cx="164" cy="48" r="1.2" />
+    <circle cx="204" cy="28" r="1.6" />
+    <circle cx="332" cy="34" r="1.3" />
+    <circle cx="366" cy="56" r="1.1" />
+    <circle cx="118" cy="76" r="1" />
+  </g>
+  <g stroke="#FFE69B" stroke-width="0.9" stroke-linecap="round" opacity="0.4">
+    <path d="M236 22v6M233 25h6" />
+    <path d="M312 46v5M309.5 48.5h5" />
+  </g>
+
+  <!-- Distant subtle roofline silhouette left side for depth -->
+  <g stroke="url(#goldLine)" stroke-width="0.9" opacity="0.28" fill="none">
+    <path d="M40 186v-16h18v-8h14v8h14v16" />
+    <path d="M46 170c0-5 6-7 6-10 0 3 6 5 6 10" />
+  </g>
+
+  <!-- Soft foliage / ornamental trees flanking the palace -->
+  <g stroke="url(#goldLine)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="url(#goldFill)" opacity="0.82">
+    <!-- Left courtyard tree cluster -->
+    <path d="M74 186v-20" stroke-width="1.2" />
+    <path d="M74 168c-8 0-12-5-11-11 0-5 4-9 8-10 0-5 5-9 10-9 5 0 9 4 9 9 4 1 7 5 7 10 0 6-5 11-12 11z" />
+    <path d="M68 158c3-2 7-2 10 0" fill="none" opacity="0.6" />
+    <path d="M96 186v-15" stroke-width="1.1" />
+    <path d="M96 173c-6 0-9-4-8-9 0-4 3-7 6-8 1-4 4-6 8-6 4 0 7 3 8 7 3 1 5 4 5 8 0 4-3 8-8 8z" />
+    <!-- Right slender cypress -->
+    <path d="M386 186v-12" stroke-width="1.1" />
+    <path d="M386 176c-6 0-8-8-6-20 2-10 4-17 6-22 2 5 4 12 6 22 2 12 0 20-6 20z" />
+    <path d="M401 186v-10" stroke-width="1" />
+    <path d="M401 178c-4.5 0-6-6-4.5-15 1.5-7 3-12 4.5-16 1.5 4 3 9 4.5 16 1.5 9 0 15-4.5 15z" />
+  </g>
+
+  <!-- Main Palace Architectural Illustration -->
+  <g stroke="url(#goldLine)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Lower Base Plinth -->
+    <rect x="116" y="132" width="256" height="54" fill="url(#goldFill)" />
+    <line x1="112" y1="132" x2="376" y2="132" stroke-width="1.6" />
+    <line x1="114" y1="137" x2="374" y2="137" stroke-width="0.9" opacity="0.7" />
+    <line x1="112" y1="186" x2="378" y2="186" stroke-width="1.5" />
+
+    <!-- Five Graceful Ground-Level Arches (Arcade) -->
+    <!-- Arch 1 -->
+    <path d="M126 186v-27c0-10 7-15 14-18 7 3 14 8 14 18v27z" fill="url(#archShade)" />
+    <path d="M130 186v-25c0-7 5-11 10-13.5 5 2.5 10 6.5 10 13.5v25" stroke-width="0.85" opacity="0.7" fill="none" />
+    <!-- Arch 2 -->
+    <path d="M162 186v-27c0-10 7-15 14-18 7 3 14 8 14 18v27z" fill="url(#archShade)" />
+    <path d="M166 186v-25c0-7 5-11 10-13.5 5 2.5 10 6.5 10 13.5v25" stroke-width="0.85" opacity="0.7" fill="none" />
+    <!-- Arch 3 (Central Grand Entryway) -->
+    <path d="M198 186v-31c0-11 8-17 17-20 9 3 17 9 17 20v31z" fill="url(#archShade)" stroke-width="1.4" />
+    <path d="M203 186v-29c0-8 5.5-12.5 12-15 6.5 2.5 12 7 12 15v29" stroke-width="0.85" opacity="0.75" fill="none" />
+    <!-- Arch 4 (under main tower) -->
+    <path d="M244 186v-33c0-11 10-17 24-21 14 4 24 10 24 21v33z" fill="url(#archShade)" stroke-width="1.5" />
+    <path d="M250 186v-30c0-8 7.5-13 18-16.5 10.5 3.5 18 8.5 18 16.5v30" stroke-width="0.9" opacity="0.8" fill="none" />
+    <path d="M257 186v-25c0-6 5-9.5 11-12 6 2.5 11 6 11 12v25" stroke-width="0.7" opacity="0.5" fill="none" />
+    <!-- Arch 5 (Right wing) -->
+    <path d="M304 186v-27c0-10 7-15 14-18 7 3 14 8 14 18v27z" fill="url(#archShade)" />
+    <path d="M308 186v-25c0-7 5-11 10-13.5 5 2.5 10 6.5 10 13.5v25" stroke-width="0.85" opacity="0.7" fill="none" />
+    <!-- Arch 6 -->
+    <path d="M340 186v-27c0-10 6.5-15 13-18 6.5 3 13 8 13 18v27z" fill="url(#archShade)" />
+    <path d="M344 186v-25c0-7 4.5-11 9-13.5 4.5 2.5 9 6.5 9 13.5v25" stroke-width="0.85" opacity="0.7" fill="none" />
+
+    <!-- Fine Vertical Pilasters -->
+    <line x1="120" y1="137" x2="120" y2="186" stroke-width="1" opacity="0.75" />
+    <line x1="158" y1="137" x2="158" y2="186" stroke-width="1" opacity="0.75" />
+    <line x1="194" y1="137" x2="194" y2="186" stroke-width="1" opacity="0.75" />
+    <line x1="238" y1="137" x2="238" y2="186" stroke-width="1.2" opacity="0.85" />
+    <line x1="298" y1="137" x2="298" y2="186" stroke-width="1.2" opacity="0.85" />
+    <line x1="336" y1="137" x2="336" y2="186" stroke-width="1" opacity="0.75" />
+    <line x1="370" y1="137" x2="370" y2="186" stroke-width="1" opacity="0.75" />
+
+    <!-- Second Story Left Gallery Wing -->
+    <rect x="122" y="108" width="116" height="24" fill="url(#goldFill)" />
+    <line x1="118" y1="108" x2="240" y2="108" stroke-width="1.4" />
+    <!-- Delicate Jharokha Windows (Left Wing) -->
+    <path d="M132 132v-14c0-4 3.5-6 7.5-7 4 1 7.5 3 7.5 7v14z" fill="url(#archShade)" stroke-width="0.95" />
+    <path d="M161 132v-14c0-4 3.5-6 7.5-7 4 1 7.5 3 7.5 7v14z" fill="url(#archShade)" stroke-width="0.95" />
+    <path d="M190 132v-14c0-4 3.5-6 7.5-7 4 1 7.5 3 7.5 7v14z" fill="url(#archShade)" stroke-width="0.95" />
+    <path d="M214 132v-14c0-4 3.5-6 7.5-7 4 1 7.5 3 7.5 7v14z" fill="url(#archShade)" stroke-width="0.95" />
+    <!-- Balustrade lattice -->
+    <path d="M126 112h108" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.65" />
+
+    <!-- Second Story Right Wing -->
+    <rect x="298" y="108" width="70" height="24" fill="url(#goldFill)" />
+    <line x1="296" y1="108" x2="372" y2="108" stroke-width="1.4" />
+    <path d="M308 132v-14c0-4 3.5-6 7.5-7 4 1 7.5 3 7.5 7v14z" fill="url(#archShade)" stroke-width="0.95" />
+    <path d="M336 132v-14c0-4 3.5-6 7.5-7 4 1 7.5 3 7.5 7v14z" fill="url(#archShade)" stroke-width="0.95" />
+    <path d="M302 112h62" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.65" />
+
+    <!-- Left Wing Chhatri Pavilion 1 -->
+    <g>
+      <rect x="128" y="88" width="32" height="20" fill="url(#goldFill)" />
+      <line x1="124" y1="88" x2="164" y2="88" stroke-width="1.3" />
+      <path d="M133 108v-11c0-3 2-5 5-6 3 1 5 3 5 6v11" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M147 108v-11c0-3 2-5 5-6 3 1 5 3 5 6v11" fill="url(#archShade)" stroke-width="0.9" />
+      <!-- Graceful Maratha dome -->
+      <path d="M128 88c2-11 8-15 16-20 8 5 14 9 16 20z" fill="url(#goldFill)" stroke-width="1.2" />
+      <path d="M137 88c1-7 4-11 7-15 3 4 6 8 7 15" stroke-width="0.65" opacity="0.55" fill="none" />
+      <line x1="144" y1="68" x2="144" y2="57" stroke-width="1.2" />
+      <circle cx="144" cy="61" r="1.8" fill="#F4B51B" />
+    </g>
+
+    <!-- Left Wing Chhatri Pavilion 2 -->
+    <g>
+      <rect x="172" y="92" width="26" height="16" fill="url(#goldFill)" />
+      <line x1="168" y1="92" x2="202" y2="92" stroke-width="1.2" />
+      <path d="M178 108v-9c0-3 3-4.5 7-5.5 4 1 7 2.5 7 5.5v9z" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M173 92c2-9 6-12 12-16 6 4 10 7 12 16z" fill="url(#goldFill)" stroke-width="1.1" />
+      <line x1="185" y1="76" x2="185" y2="67" stroke-width="1.1" />
+      <circle cx="185" cy="70" r="1.4" fill="#F4B51B" />
+    </g>
+
+    <!-- Left Wing Chhatri Pavilion 3 (next to tower) -->
+    <g>
+      <rect x="206" y="88" width="26" height="20" fill="url(#goldFill)" />
+      <line x1="202" y1="88" x2="236" y2="88" stroke-width="1.2" />
+      <path d="M212 108v-11c0-3 3-5 7-6 4 1 7 3 7 6v11z" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M207 88c2-10 6-13 12-18 6 5 10 8 12 18z" fill="url(#goldFill)" stroke-width="1.1" />
+      <line x1="219" y1="70" x2="219" y2="60" stroke-width="1.1" />
+      <circle cx="219" cy="64" r="1.5" fill="#F4B51B" />
+    </g>
+
+    <!-- Right Wing Chhatri Pavilion -->
+    <g>
+      <rect x="314" y="84" width="38" height="24" fill="url(#goldFill)" />
+      <line x1="310" y1="84" x2="356" y2="84" stroke-width="1.3" />
+      <path d="M321 108v-13c0-4 2.5-6 6-7 3.5 1 6 3 6 7v13" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M336 108v-13c0-4 2.5-6 6-7 3.5 1 6 3 6 7v13" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M315 84c3-11 9-15 18-21 9 6 15 10 18 21z" fill="url(#goldFill)" stroke-width="1.2" />
+      <path d="M325 84c1.5-7 4.5-11 8-15 3.5 4 6.5 8 8 15" stroke-width="0.65" opacity="0.55" fill="none" />
+      <line x1="333" y1="63" x2="333" y2="52" stroke-width="1.2" />
+      <circle cx="333" cy="56" r="1.8" fill="#F4B51B" />
+    </g>
+
+    <!-- Iconic Seven-Story Central Rajwada Tower -->
+    <g>
+      <!-- Tier 2 (base above main archway) -->
+      <rect x="241" y="102" width="54" height="30" fill="url(#goldFill)" stroke-width="1.4" />
+      <line x1="236" y1="102" x2="300" y2="102" stroke-width="1.5" />
+      <line x1="239" y1="106" x2="297" y2="106" stroke-width="0.8" opacity="0.7" />
+      <path d="M248 132v-16c0-4 2.5-6 6-7 3.5 1 6 3 6 7v16" fill="url(#archShade)" stroke-width="0.95" />
+      <path d="M262 132v-16c0-4 2.5-6 6-7 3.5 1 6 3 6 7v16" fill="url(#archShade)" stroke-width="0.95" />
+      <path d="M276 132v-16c0-4 2.5-6 6-7 3.5 1 6 3 6 7v16" fill="url(#archShade)" stroke-width="0.95" />
+
+      <!-- Tier 3 -->
+      <rect x="245" y="76" width="46" height="26" fill="url(#goldFill)" stroke-width="1.35" />
+      <line x1="241" y1="76" x2="295" y2="76" stroke-width="1.5" />
+      <path d="M251 102v-14c0-3.5 2.5-5.5 6-6.5 3.5 1 6 3 6 6.5v14" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M265 102v-14c0-3.5 2.5-5.5 6-6.5 3.5 1 6 3 6 6.5v14" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M279 102v-14c0-3.5 2-5.5 4.5-6.5 2.5 1 4.5 3 4.5 6.5v14" fill="url(#archShade)" stroke-width="0.85" />
+
+      <!-- Tier 4 -->
+      <rect x="250" y="54" width="36" height="22" fill="url(#goldFill)" stroke-width="1.3" />
+      <line x1="246" y1="54" x2="290" y2="54" stroke-width="1.45" />
+      <path d="M256 76v-12c0-3 2-5 5-6 3 1 5 3 5 6v12" fill="url(#archShade)" stroke-width="0.9" />
+      <path d="M270 76v-12c0-3 2-5 5-6 3 1 5 3 5 6v12" fill="url(#archShade)" stroke-width="0.9" />
+
+      <!-- Tier 5 (Lantern Pavilion) -->
+      <rect x="256" y="37" width="24" height="17" fill="url(#goldFill)" stroke-width="1.25" />
+      <line x1="252" y1="37" x2="284" y2="37" stroke-width="1.4" />
+      <path d="M262 54v-9c0-2.5 2.5-4 6-5 3.5 1 6 2.5 6 5v9z" fill="url(#archShade)" stroke-width="0.9" />
+
+      <!-- Crown Onion Dome & Kalash Spire -->
+      <path d="M256 37c1-11 6-16 12-21 6 5 11 10 12 21z" fill="url(#goldFill)" stroke-width="1.35" />
+      <path d="M263 37c1-7 3-11 5-15 2 4 4 8 5 15" stroke-width="0.7" opacity="0.6" fill="none" />
+      <line x1="268" y1="16" x2="268" y2="5" stroke-width="1.4" />
+      <circle cx="268" cy="12" r="2" fill="#FFE69B" />
+      <circle cx="268" cy="7.5" r="1.2" fill="#F4B51B" />
+      <!-- Tiny decorative corner finials on tower tiers -->
+      <line x1="241" y1="102" x2="241" y2="96" stroke-width="1" />
+      <line x1="295" y1="102" x2="295" y2="96" stroke-width="1" />
+      <line x1="246" y1="76" x2="246" y2="70" stroke-width="1" />
+      <line x1="290" y1="76" x2="290" y2="70" stroke-width="1" />
+      <line x1="251" y1="54" x2="251" y2="49" stroke-width="1" />
+      <line x1="285" y1="54" x2="285" y2="49" stroke-width="1" />
+    </g>
+  </g>
+
+  <!-- Crisp Sweeping Baseline Ground Rule -->
+  <line x1="16" y1="186" x2="412" y2="186" stroke="url(#baseFade)" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="64" y1="191" x2="404" y2="191" stroke="url(#baseFade)" stroke-width="0.75" opacity="0.55" stroke-linecap="round" />
+</svg>

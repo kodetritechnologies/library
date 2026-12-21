@@ -1,30 +1,89 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
-  LuSnowflake,
-  LuWifi,
   LuArmchair,
+  LuBookOpen,
+  LuClock,
+  LuCoffee,
+  LuLampDesk,
+  LuLock,
+  LuMapPin,
+  LuPlug,
   LuShieldCheck,
+  LuSmile,
+  LuSnowflake,
+  LuSparkles,
+  LuUsers,
+  LuVolumeX,
+  LuWifi,
+  LuZap,
 } from "react-icons/lu";
+import type { IconType } from "react-icons";
+import dbConnect from "@/lib/db/dbConnect";
+import { ensureSeeded } from "@/lib/seed";
+import Facility from "@/lib/db/models/Facility";
+import Setting from "@/lib/db/models/Setting";
 
-const highlights = [
-  { icon: LuSnowflake, title: "AC", subtitle: "Hall" },
-  { icon: LuWifi, title: "High-Speed", subtitle: "Wi-Fi" },
-  { icon: LuArmchair, title: "Comfortable", subtitle: "Seating" },
-  { icon: LuShieldCheck, title: "Safe &", subtitle: "Peaceful" },
-];
+const HERO_ICONS: Record<string, IconType> = {
+  Clock: LuClock,
+  Snowflake: LuSnowflake,
+  Wifi: LuWifi,
+  Armchair: LuArmchair,
+  LampDesk: LuLampDesk,
+  BookOpen: LuBookOpen,
+  VolumeX: LuVolumeX,
+  Plug: LuPlug,
+  Zap: LuZap,
+  Users: LuUsers,
+  Lock: LuLock,
+  Coffee: LuCoffee,
+  ShieldCheck: LuShieldCheck,
+  Sparkles: LuSparkles,
+};
 
-export default function HeroSection() {
+function parseSettingMap(items: string[] = []): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const row of items) {
+    const idx = row.indexOf("=");
+    if (idx > 0) {
+      out[row.slice(0, idx)] = row.slice(idx + 1);
+    }
+  }
+  return out;
+}
+
+export default async function HeroSection() {
+  await dbConnect();
+  await ensureSeeded();
+
+  const [facilities, settingDoc] = await Promise.all([
+    Facility.find({ isActive: true, deletedAt: null })
+      .sort({ createdAt: 1 })
+      .limit(4)
+      .lean(),
+    Setting.findOne({ slug: "library_info" }).lean(),
+  ]);
+
+  const info = parseSettingMap(settingDoc?.items || []);
+  const locationLabel = info.address
+    ? info.address.split(",").slice(-2).join(",").trim() || info.address
+    : "Bhawarkua, Indore";
+  const heroHeading = info.heroHeading || "Indore's Best";
+  const heroSubheading = info.heroSubheading || "Study Library";
+  const heroTagline =
+    info.heroTagline || "Stay focused — we'll take care of the rest!";
+  const heroImage = info.heroImage || "/images/hero-studyhall-clean.jpg";
+  const libraryName = info.libraryName || "Apna Abhyas Indore";
+
   return (
     <section className="hero-section">
       <div className="hero-container">
-
         {/* Left Content */}
         <div className="hero-content">
-
           <div className="hero-heading-wrap">
             <h1>
-              Indore ki Best
-              <span>Study Library</span>
+              {heroHeading}
+              <span>{heroSubheading}</span>
             </h1>
 
             <div className="hero-decoration">
@@ -37,32 +96,28 @@ export default function HeroSection() {
           <div className="hero-underline" />
 
           <p className="hero-tagline">
-            Focus karo... Hum baaki sambhal lenge!
-            <span>☺</span>
+            {heroTagline}{" "}
+            <span style={{ display: "inline-flex", verticalAlign: "middle" }}>
+              <LuSmile />
+            </span>
           </p>
 
-          {/* Facilities */}
+          {/* Dynamic Facilities Highlights */}
           <div className="hero-highlights">
-            {highlights.map((item) => {
-              const Icon = item.icon;
-
+            {facilities.map((item) => {
+              const Icon = HERO_ICONS[item.icon || "Sparkles"] || LuSparkles;
               return (
-                <div className="hero-highlight" key={item.title}>
+                <div className="hero-highlight" key={String(item._id)}>
                   <Icon className="highlight-icon" strokeWidth={2.2} />
-
-                  <p>
-                    {item.title}
-                    <br />
-                    {item.subtitle}
-                  </p>
+                  <p>{item.name}</p>
                 </div>
               );
             })}
           </div>
 
-          <a href="/facilities" className="hero-button">
+          <Link href="/facilities" className="hero-button">
             Explore Our Library <span>→</span>
-          </a>
+          </Link>
 
           {/* Rajwada Style Illustration */}
           <div className="hero-monument" aria-hidden="true">
@@ -79,8 +134,8 @@ export default function HeroSection() {
         {/* Right Image */}
         <div className="hero-image">
           <Image
-            src="/images/hero-studyhall-clean.jpg"
-            alt="Vikramaditya Library Study Hall"
+            src={heroImage}
+            alt={`${libraryName} Study Hall`}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 55vw"
@@ -94,10 +149,12 @@ export default function HeroSection() {
           </div>
 
           <div className="hero-location">
-            <span>📍</span> Bhawarkua, Indore
+            <span style={{ display: "inline-flex", verticalAlign: "middle" }}>
+              <LuMapPin />
+            </span>{" "}
+            {locationLabel}
           </div>
         </div>
-
       </div>
     </section>
   );

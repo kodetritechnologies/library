@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import NoticePopupModal from "@/components/NoticePopupModal";
 import { Kalam } from "next/font/google";
 
 const kalam = Kalam({
@@ -13,12 +14,13 @@ const kalam = Kalam({
 export default async function SiteLayout({ children }: { children: ReactNode }) {
 
   return (
-    <body className={kalam.variable}>
+    <div className={kalam.variable}>
       <SiteHeader />
       <main className="page">
         {children}
       </main>
       <SiteFooter />
-    </body>
+      <NoticePopupModal />
+    </div>
   );
 }

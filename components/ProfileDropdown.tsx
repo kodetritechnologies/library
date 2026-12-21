@@ -14,12 +14,14 @@ import {
 interface ProfileDropdownProps {
   userName?: string;
   userEmail?: string;
+  avatar?: string;
   onLogout: () => void;
 }
 
 export default function ProfileDropdown({
   userName = "Library Member",
   userEmail = "member@example.com",
+  avatar,
   onLogout,
 }: ProfileDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -57,15 +59,41 @@ export default function ProfileDropdown({
         onClick={() => setIsOpen((previous) => !previous)}
         aria-expanded={isOpen}
         aria-label="Profile menu"
+        style={
+          avatar
+            ? {
+                padding: 0,
+                overflow: "hidden",
+                border: "2px solid #E8C9AE",
+                background: "transparent",
+              }
+            : undefined
+        }
       >
-        <UserRound size={20} />
-
-        <ChevronDown
-          size={15}
-          className={`profile-trigger-chevron ${
-            isOpen ? "profile-chevron-open" : ""
-          }`}
-        />
+        {avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={avatar}
+            alt={userName}
+            style={{
+              width: "100%",
+              height: "100%",
+              borderRadius: "50%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        ) : (
+          <>
+            <UserRound size={20} />
+            <ChevronDown
+              size={15}
+              className={`profile-trigger-chevron ${
+                isOpen ? "profile-chevron-open" : ""
+              }`}
+            />
+          </>
+        )}
       </button>
 
 
@@ -74,8 +102,17 @@ export default function ProfileDropdown({
 
           <div className="profile-menu-header">
 
-            <div className="profile-avatar">
-              <UserRound size={23} />
+            <div className="profile-avatar" style={{ overflow: "hidden", padding: avatar ? 0 : undefined }}>
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={avatar}
+                  alt={userName}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              ) : (
+                <UserRound size={23} />
+              )}
             </div>
 
             <div className="profile-user-info">
@@ -88,7 +125,7 @@ export default function ProfileDropdown({
           <div className="profile-menu-links">
 
             <Link
-              href="/profile"
+              href="/dashboard/profile"
               className="profile-menu-item"
               onClick={() => setIsOpen(false)}
             >
@@ -97,12 +134,12 @@ export default function ProfileDropdown({
             </Link>
 
             <Link
-              href="/membership"
+              href="/dashboard/bookings"
               className="profile-menu-item"
               onClick={() => setIsOpen(false)}
             >
               <CreditCard size={18} />
-              <span>My Membership</span>
+              <span>My Bookings</span>
             </Link>
 
             <Link

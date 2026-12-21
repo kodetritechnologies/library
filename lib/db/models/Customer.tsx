@@ -1,11 +1,24 @@
-import mongoose, { Schema, Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
+import type { AppModel } from "./paginate";
 
 export interface ICustomer {
   name: string;
   email: string;
   phone: string;
+  avatar?: string;
+  password: string;
+  examTarget?: string;
+  idType?: "Aadhaar" | "College ID" | "PAN" | "Driving License" | "Other";
+  idNumber?: string;
+  address?: string;
+  emergencyContact?: string;
+  referralCode?: string;
+  referredBy?: string;
+  isActive: boolean;
   otp?: string;
   otpExpiresAt?: Date;
+  deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,7 +30,6 @@ const CustomerSchema = new Schema<ICustomer>(
       required: true,
       trim: true,
     },
-
     email: {
       type: String,
       required: true,
@@ -25,28 +37,75 @@ const CustomerSchema = new Schema<ICustomer>(
       lowercase: true,
       trim: true,
     },
-
     phone: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
-
-    otp: {
+    avatar: {
       type: String,
+      default: "",
+      trim: true,
     },
-
-    otpExpiresAt: {
-      type: Date,
+    password: {
+      type: String,
+      required: true,
     },
+    examTarget: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    idType: {
+      type: String,
+      enum: ["Aadhaar", "College ID", "PAN", "Driving License", "Other"],
+    },
+    idNumber: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    address: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    emergencyContact: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    referralCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
+    },
+    referredBy: {
+      type: String,
+      default: "",
+      trim: true,
+      uppercase: true,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    otp: { type: String },
+    otpExpiresAt: { type: Date },
+    deletedAt: { type: Date, default: null },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-const Customer: Model<ICustomer> =
-  mongoose.models.Customer ||
-  mongoose.model<ICustomer>("Customer", CustomerSchema);
+CustomerSchema.plugin(mongoosePaginate);
+
+// Clear stale cached model in dev HMR if schema fields (like avatar) were added
+if (mongoose.models.Customer && !mongoose.models.Customer.schema.path("avatar")) {
+  delete mongoose.models.Customer;
+}
+
+const Customer: AppModel<ICustomer> =
+  (mongoose.models.Customer as AppModel<ICustomer>) ||
+  mongoose.model<ICustomer, AppModel<ICustomer>>("Customer", CustomerSchema);
 
 export default Customer;

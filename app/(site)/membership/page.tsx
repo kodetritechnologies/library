@@ -1,132 +1,67 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
-  Clock,
-  Sun,
-  CalendarDays,
-  Crown,
-  Snowflake,
-  Wifi,
-  Armchair,
-  ShieldCheck,
-  Zap,
-  Droplets,
-  CheckCircle2,
   HelpCircle,
   ArrowRight,
   Star,
 } from "lucide-react";
+import dbConnect from "@/lib/db/dbConnect";
+import { ensureSeeded } from "@/lib/seed";
+import Plan from "@/lib/db/models/Plan";
+import Facility from "@/lib/db/models/Facility";
+import { getLucideIcon } from "@/lib/icons";
+import MembershipPagePlansSlider, {
+  type FullPlanCardItem,
+} from "@/components/MembershipPagePlansSlider";
 
 import "./membership.css";
 
-const plans = [
-  {
-    name: "6 Hours Plan",
-    price: "600",
-    icon: Clock,
-    description: "A flexible choice for focused daily study.",
-    features: [
-      "6 hours of study access",
-      "AC environment",
-      "High-speed Wi-Fi",
-      "Comfortable seating",
-    ],
-  },
-  {
-    name: "12 Hours Plan",
-    price: "900",
-    icon: Sun,
-    description: "More time to prepare and achieve your goals.",
-    features: [
-      "12 hours of study access",
-      "AC environment",
-      "High-speed Wi-Fi",
-      "Comfortable seating",
-    ],
-  },
-  {
-    name: "Full Day Plan",
-    price: "1,200",
-    icon: CalendarDays,
-    description: "Make the most of your study routine.",
-    popular: true,
-    features: [
-      "Full day study access",
-      "AC environment",
-      "High-speed Wi-Fi",
-      "Comfortable seating",
-    ],
-  },
-  {
-    name: "Premium Seat",
-    price: "1,500",
-    icon: Crown,
-    description: "Explore our premium membership option.",
-    features: [
-      "Premium seating option",
-      "AC environment",
-      "High-speed Wi-Fi",
-      "Comfortable seating",
-    ],
-  },
-];
+export const dynamic = "force-dynamic";
 
-const benefits = [
-  {
-    icon: Snowflake,
-    title: "AC Environment",
-    description: "A comfortable atmosphere for focused learning.",
-  },
-  {
-    icon: Wifi,
-    title: "High-Speed Wi-Fi",
-    description: "Stay connected to your learning resources.",
-  },
-  {
-    icon: Armchair,
-    title: "Comfortable Seating",
-    description: "Study comfortably during your sessions.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Safe & Peaceful",
-    description: "A peaceful place to concentrate on your goals.",
-  },
-  {
-    icon: Zap,
-    title: "Power Backup",
-    description: "Stay focused with backup power facilities.",
-  },
-  {
-    icon: Droplets,
-    title: "Drinking Water",
-    description: "Stay refreshed during your study hours.",
-  },
-];
+export default async function Page() {
+  await dbConnect();
+  await ensureSeeded();
 
-const faqs = [
-  {
-    question: "Which membership plans are available?",
-    answer:
-      "We currently showcase 6 Hours, 12 Hours, Full Day and Premium Seat membership options. Contact us for current availability.",
-  },
-  {
-    question: "What are the monthly membership charges?",
-    answer:
-      "The displayed monthly prices are ₹600, ₹900, ₹1,200 and ₹1,500 respectively. Please contact the library to confirm current pricing.",
-  },
-  {
-    question: "Is the library open 24x7?",
-    answer:
-      "The library is advertised as offering 24x7 study access. Contact the library to confirm access arrangements for your selected plan.",
-  },
-  {
-    question: "How can I join the library?",
-    answer:
-      "You can contact us through the Contact page or WhatsApp to enquire about membership and seat availability.",
-  },
-];
+  const [plans, benefits] = await Promise.all([
+    Plan.find({ isActive: true, deletedAt: null })
+      .sort({ price: 1 })
+      .lean(),
+    Facility.find({ isActive: true, deletedAt: null })
+      .sort({ createdAt: 1 })
+      .limit(6)
+      .lean(),
+  ]);
 
-export default function Page() {
+  const planNames =
+    plans.length > 0
+      ? plans.map((p) => p.name).join(", ")
+      : "flexible monthly membership options";
+  const planPrices =
+    plans.length > 0
+      ? plans.map((p) => `₹${p.price.toLocaleString("en-IN")}`).join(", ")
+      : "affordable monthly pricing";
+
+  const dynamicFaqs = [
+    {
+      question: "Which membership plans are available?",
+      answer: `We currently offer ${planNames}. You can book your preferred seat online from your dashboard or contact us for shift availability.`,
+    },
+    {
+      question: "What are the monthly membership charges?",
+      answer: `Our current monthly prices are ${planPrices} respectively. Contact the library for quarterly or long-term offers.`,
+    },
+    {
+      question: "Is the library open 24x7?",
+      answer:
+        "Yes, the library offers 24x7 study access across Morning, Afternoon, Evening, and Full Day shifts.",
+    },
+    {
+      question: "How can I join the library?",
+      answer:
+        "Click Book Seat on any plan above to submit an online seat request, or contact us through the Contact page or WhatsApp for walk-in admission.",
+    },
+  ];
+
   return (
     <main className="membership-page">
 
@@ -159,15 +94,25 @@ export default function Page() {
           </div>
         </div>
 
-        <div className="membership-hero-art">
-          <div className="membership-art-card">
-            <div className="membership-art-icon">
-              <Crown size={46} />
-            </div>
-            <h3>Invest in Your Goals</h3>
-            <p>Your dedication deserves the right space.</p>
-            <div className="membership-art-line" />
-            <span>Vikramaditya Library</span>
+        <div className="membership-hero-image">
+          <div className="membership-image-decoration top">
+            <span />
+            <span />
+            <span />
+          </div>
+
+          <Image
+            src="/images/facilities/facilities-hero.jpg"
+            alt="Students studying in Apna Abhyas Indore"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 55vw"
+          />
+
+          <div className="membership-image-decoration bottom">
+            <span />
+            <span />
+            <span />
           </div>
         </div>
       </section>
@@ -185,60 +130,20 @@ export default function Page() {
           </p>
         </div>
 
-        <div className="membership-plans-grid">
-          {plans.map((plan) => {
-            const Icon = plan.icon;
-
-            return (
-              <article
-                className={`membership-plan-card ${
-                  plan.popular ? "popular-plan" : ""
-                }`}
-                key={plan.name}
-              >
-                {plan.popular && (
-                  <div className="membership-popular-badge">
-                    Best Value
-                  </div>
-                )}
-
-                <div className="membership-plan-icon">
-                  <Icon size={35} strokeWidth={2.2} />
-                </div>
-
-                <h3>{plan.name}</h3>
-
-                <p className="membership-plan-description">
-                  {plan.description}
-                </p>
-
-                <div className="membership-price">
-                  <span>₹</span>
-                  {plan.price}
-                  <small>/ Month</small>
-                </div>
-
-                <div className="membership-plan-divider" />
-
-                <ul>
-                  {plan.features.map((feature) => (
-                    <li key={feature}>
-                      <CheckCircle2 size={16} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href="/contact"
-                  className="membership-join-btn"
-                >
-                  Enquire Now <ArrowRight size={16} />
-                </Link>
-              </article>
-            );
-          })}
-        </div>
+        <MembershipPagePlansSlider
+          plans={plans.map(
+            (plan): FullPlanCardItem => ({
+              id: String(plan._id),
+              name: plan.name,
+              description: plan.description || "",
+              price: Number(plan.price || 0),
+              billingPeriod: plan.billingPeriod || "Month",
+              icon: plan.icon || "Clock",
+              isBestValue: Boolean(plan.isBestValue),
+              features: plan.features || [],
+            })
+          )}
+        />
 
         <p className="membership-plan-note">
           * Please contact the library to confirm current plan
@@ -258,16 +163,16 @@ export default function Page() {
 
         <div className="membership-benefits-grid">
           {benefits.map((benefit) => {
-            const Icon = benefit.icon;
+            const Icon = getLucideIcon(benefit.icon, HelpCircle);
 
             return (
-              <div className="membership-benefit-card" key={benefit.title}>
+              <div className="membership-benefit-card" key={String(benefit._id)}>
                 <div className="membership-benefit-icon">
                   <Icon size={28} />
                 </div>
 
                 <div>
-                  <h3>{benefit.title}</h3>
+                  <h3>{benefit.name}</h3>
                   <p>{benefit.description}</p>
                 </div>
               </div>
@@ -277,62 +182,58 @@ export default function Page() {
       </section>
 
       <section className="membership-comparison-section">
-        <div className="membership-section-heading">
-          <span>MAKE THE RIGHT CHOICE</span>
-          <h2>Compare Membership Plans</h2>
-          <div className="membership-underline center" />
-          <p>Compare the available monthly membership options.</p>
-        </div>
+        <div className="membership-comparison-grid">
+          <div className="membership-comparison-image">
+            <Image
+              src="/images/facilities/facility-reading-room.jpg"
+              alt="Apna Abhyas Indore reading room"
+              fill
+              sizes="(max-width: 950px) 100vw, 42vw"
+            />
+          </div>
 
-        <div className="membership-table-wrapper">
-          <table className="membership-table">
-            <thead>
-              <tr>
-                <th>Membership</th>
-                <th>Monthly Price</th>
-                <th>Study Access</th>
-                <th>Enquiry</th>
-              </tr>
-            </thead>
+          <div className="membership-comparison-content">
+            <div className="membership-section-heading left">
+              <span>MAKE THE RIGHT CHOICE</span>
+              <h2>Compare Membership Plans</h2>
+              <div className="membership-underline" />
+            </div>
 
-            <tbody>
-              <tr>
-                <td>6 Hours Plan</td>
-                <td>₹600</td>
-                <td>6 Hours</td>
-                <td>
-                  <Link href="/contact">Enquire →</Link>
-                </td>
-              </tr>
+            <div className="membership-table-wrapper">
+              <table className="membership-table">
+                <thead>
+                  <tr>
+                    <th>Membership</th>
+                    <th>Monthly Price</th>
+                    <th>Study Access</th>
+                    <th>Enquiry</th>
+                  </tr>
+                </thead>
 
-              <tr>
-                <td>12 Hours Plan</td>
-                <td>₹900</td>
-                <td>12 Hours</td>
-                <td>
-                  <Link href="/contact">Enquire →</Link>
-                </td>
-              </tr>
-
-              <tr className="membership-table-highlight">
-                <td>Full Day Plan</td>
-                <td>₹1,200</td>
-                <td>Full Day</td>
-                <td>
-                  <Link href="/contact">Enquire →</Link>
-                </td>
-              </tr>
-
-              <tr>
-                <td>Premium Seat</td>
-                <td>₹1,500</td>
-                <td>Premium Option</td>
-                <td>
-                  <Link href="/contact">Enquire →</Link>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                <tbody>
+                  {plans.map((plan) => (
+                    <tr
+                      key={String(plan._id)}
+                      className={plan.isBestValue ? "membership-table-highlight" : ""}
+                    >
+                      <td>{plan.name}</td>
+                      <td>₹{plan.price.toLocaleString("en-IN")}</td>
+                      <td>{plan.duration}</td>
+                      <td>
+                        <Link
+                          href={`/dashboard/bookings?plan=${encodeURIComponent(
+                            plan.name
+                          )}`}
+                        >
+                          Book →
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -344,7 +245,7 @@ export default function Page() {
         </div>
 
         <div className="membership-faq-list">
-          {faqs.map((faq) => (
+          {dynamicFaqs.map((faq) => (
             <details className="membership-faq-item" key={faq.question}>
               <summary>
                 <span>

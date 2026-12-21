@@ -1,81 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Clock,
-  Snowflake,
-  Wifi,
-  Armchair,
-  BookOpen,
-  VolumeX,
-  Plug,
-  Users,
-} from "lucide-react";
+import { Clock } from "lucide-react";
+import dbConnect from "@/lib/db/dbConnect";
+import { ensureSeeded } from "@/lib/seed";
+import Facility from "@/lib/db/models/Facility";
+import Gallery from "@/lib/db/models/Gallery";
+import { getLucideIcon } from "@/lib/icons";
 
 import "./facilities.css";
 
-const facilities = [
-  {
-    title: "24x7 Access",
-    description: "Study anytime, day or night",
-    icon: Clock,
-  },
-  {
-    title: "AC Environment",
-    description: "Stay cool and focused in all seasons",
-    icon: Snowflake,
-  },
-  {
-    title: "High-Speed Wi-Fi",
-    description: "Connect and learn without limits",
-    icon: Wifi,
-  },
-  {
-    title: "Comfortable Seating",
-    description: "Ergonomic seating for long study hours",
-    icon: Armchair,
-  },
-  {
-    title: "Vast Collection",
-    description: "Access to a wide range of books and resources",
-    icon: BookOpen,
-  },
-  {
-    title: "Peaceful Atmosphere",
-    description: "A distraction-free environment",
-    icon: VolumeX,
-  },
-  {
-    title: "Power Backup",
-    description: "Uninterrupted study with backup power",
-    icon: Plug,
-  },
-  {
-    title: "Student Friendly",
-    description: "A supportive community of fellow learners",
-    icon: Users,
-  },
-];
+export const dynamic = "force-dynamic";
 
-const studySpaces = [
-  {
-    title: "Study Hall",
-    image: "/images/Facilities/facility-study-hall.jpg",
-  },
-  {
-    title: "Comfortable Lounge",
-    image: "/images/Facilities/facility-lounge.jpg",
-  },
-  {
-    title: "Reading Room",
-    image: "/images/Facilities/facility-reading-room.jpg",
-  },
-  {
-    title: "Study Area",
-    image: "/images/Facilities/facility-study-area.jpg",
-  },
-];
+export default async function Page() {
+  await dbConnect();
+  await ensureSeeded();
 
-export default function Page() {
+  const [facilities, studySpaces] = await Promise.all([
+    Facility.find({ isActive: true, deletedAt: null })
+      .sort({ createdAt: 1 })
+      .lean(),
+    Gallery.find({ isActive: true, deletedAt: null })
+      .sort({ createdAt: -1 })
+      .limit(4)
+      .lean(),
+  ]);
+
   return (
     <main className="facilities-page">
 
@@ -96,8 +45,8 @@ export default function Page() {
 
         <div className="facilities-hero-image">
           <Image
-            src="/images/Facilities/facilities-hero.jpg"
-            alt="Vikramaditya Library study hall"
+            src="/images/facilities/facilities-hero.jpg"
+            alt="Apna Abhyas Indore study hall"
             fill
             priority
             sizes="(max-width: 768px) 100vw, 55vw"
@@ -117,13 +66,13 @@ export default function Page() {
 
         <div className="facilities-grid">
           {facilities.map((facility) => {
-            const Icon = facility.icon;
+            const Icon = getLucideIcon(facility.icon, Clock);
 
             return (
-              <div className="facility-card" key={facility.title}>
+              <div className="facility-card" key={String(facility._id)}>
                 <Icon className="facility-icon" strokeWidth={2.5} />
 
-                <h3>{facility.title}</h3>
+                <h3>{facility.name}</h3>
                 <p>{facility.description}</p>
               </div>
             );
@@ -142,17 +91,17 @@ export default function Page() {
 
         <div className="study-spaces-grid">
           {studySpaces.map((space) => (
-            <div className="study-space-card" key={space.title}>
+            <div className="study-space-card" key={String(space._id)}>
               <div className="study-space-image">
                 <Image
                   src={space.image}
-                  alt={space.title}
+                  alt={space.name}
                   fill
                   sizes="(max-width: 600px) 100vw, 25vw"
                 />
               </div>
 
-              <h3>{space.title}</h3>
+              <h3>{space.name}</h3>
             </div>
           ))}
         </div>
@@ -161,7 +110,7 @@ export default function Page() {
       <section className="facilities-cta">
         <div className="facilities-cta-message">
           <h2>Experience the Best Study Environment!</h2>
-          <p>Join Vikramaditya Library Today</p>
+          <p>Join Apna Abhyas Indore Today</p>
         </div>
 
         <Link href="/contact" className="facilities-cta-button">

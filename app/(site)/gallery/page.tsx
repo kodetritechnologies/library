@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -9,72 +9,60 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Users,
-  Armchair,
   BookOpen,
   Images,
-  Landmark,
   Maximize2,
 } from "lucide-react";
+import { getLucideIcon } from "@/lib/icons";
 
 import "./gallery.css";
 
-const galleryItems = [
-  {
-    id: 1,
-    title: "Study Hall",
-    category: "Study Space",
-    image: "/images/gallery/study-hall.jpg",
-    icon: Users,
-  },
-  {
-    id: 2,
-    title: "Lounge Area",
-    category: "Seating",
-    image: "/images/gallery/lounge-area.jpg",
-    icon: Armchair,
-  },
-  {
-    id: 3,
-    title: "Reading Room",
-    category: "Reading",
-    image: "/images/gallery/reading-room.jpg",
-    icon: BookOpen,
-  },
-  {
-    id: 4,
-    title: "Study Area",
-    category: "Study Space",
-    image: "/images/gallery/study-area.jpg",
-    icon: Armchair,
-  },
-  {
-    id: 5,
-    title: "Library Entrance",
-    category: "Library",
-    image: "/images/gallery/library-entrance.jpg",
-    icon: Landmark,
-  },
-  {
-    id: 6,
-    title: "Book Collection",
-    category: "Reading",
-    image: "/images/gallery/book-collection.jpg",
-    icon: BookOpen,
-  },
-];
-
-const categories = [
-  "All",
-  "Study Space",
-  "Seating",
-  "Reading",
-  "Library",
-];
+interface GalleryItem {
+  id: string;
+  title: string;
+  category: string;
+  image: string;
+  iconName?: string;
+}
 
 export default function GalleryPage() {
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [categories, setCategories] = useState<string[]>(["All"]);
   const [activeCategory, setActiveCategory] = useState("All");
-  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/categories?type=gallery&active=true", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const names: string[] = (json?.data || []).map((c: { name: string }) => c.name);
+        setCategories(["All", ...names]);
+      })
+      .catch(() => {});
+
+    fetch("/api/gallery?active=true&count=50")
+      .then((res) => res.json())
+      .then((res) => {
+        const docs = res?.data?.data || [];
+        if (active) {
+          setGalleryItems(
+            docs.map((d: { _id: string; name: string; category?: string; image: string; icon?: string }) => ({
+              id: String(d._id),
+              title: d.name,
+              category: d.category || "Study Space",
+              image: d.image,
+              iconName: d.icon,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredImages = galleryItems.filter((item) => {
     return (
@@ -145,7 +133,7 @@ export default function GalleryPage() {
         <div className="gallery-hero-image">
           <Image
             src="/images/hero-studyhall-clean.jpg"
-            alt="Vikramaditya Library Study Hall"
+            alt="Apna Abhyas Indore Study Hall"
             fill
             priority
             sizes="(max-width: 768px) 100vw, 55vw"
@@ -194,7 +182,7 @@ export default function GalleryPage() {
         <div className="gallery-grid">
 
           {filteredImages.map((item) => {
-            const Icon = item.icon;
+            const Icon = getLucideIcon(item.iconName, BookOpen);
 
             return (
               <button
