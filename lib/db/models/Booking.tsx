@@ -24,6 +24,7 @@ export interface IBooking {
   renewalCount: number;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
+  couponCode?: string;
   isDemoOrder?: boolean;
   notes?: string;
   status: "new" | "confirmed" | "cancelled";
@@ -131,6 +132,11 @@ const BookingSchema = new Schema<IBooking>(
     razorpayPaymentId: {
       type: String,
       trim: true,
+    },
+    couponCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
     },
     isDemoOrder: {
       type: Boolean,

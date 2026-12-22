@@ -6,7 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthModal, { type AuthUser } from "./AuthModal";
 import ProfileDropdown from "./ProfileDropdown";
-import { UserRound, Menu, X, LayoutDashboard, LogOut } from "lucide-react";
+import StudentQrAttendance from "./dashboard/StudentQrAttendance";
+import { UserRound, Menu, X } from "lucide-react";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -25,6 +26,7 @@ export default function SiteHeader() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [attendanceOpenSignal, setAttendanceOpenSignal] = useState(0);
   const [whatsappNumber, setWhatsappNumber] = useState("917311234567");
 
   useEffect(() => {
@@ -113,8 +115,18 @@ export default function SiteHeader() {
           </nav>
 
           <div className="header-actions">
+            {user && (
+              <ProfileDropdown
+                userName={user.name}
+                userEmail={user.email}
+                avatar={(user as AuthUser & { avatar?: string }).avatar}
+                onAttendance={() => setAttendanceOpenSignal((n) => n + 1)}
+                onLogout={handleLogout}
+              />
+            )}
+
             <div className="header-desktop-actions">
-              {!user ? (
+              {!user && (
                 <button
                   type="button"
                   className="auth-header-button"
@@ -124,13 +136,6 @@ export default function SiteHeader() {
                   <UserRound size={18} />
                   <span className="auth-btn-label">Sign In / Sign Up</span>
                 </button>
-              ) : (
-                <ProfileDropdown
-                  userName={user.name}
-                  userEmail={user.email}
-                  avatar={(user as AuthUser & { avatar?: string }).avatar}
-                  onLogout={handleLogout}
-                />
               )}
 
               {isHome ? (
@@ -237,7 +242,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="mobile-drawer-actions">
-          {!user ? (
+          {!user && (
             <button
               type="button"
               className="mobile-drawer-auth-btn mobile-drawer-btn"
@@ -249,40 +254,6 @@ export default function SiteHeader() {
               <UserRound size={18} />
               <span>Sign In / Sign Up</span>
             </button>
-          ) : (
-            <div className="mobile-drawer-user">
-              <div className="mobile-drawer-user-info">
-                <strong>{user.name}</strong>
-                <span>{user.email}</span>
-              </div>
-              <Link
-                href="/dashboard"
-                className="mobile-drawer-user-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <LayoutDashboard size={16} />
-                <span>My Dashboard</span>
-              </Link>
-              <Link
-                href="/dashboard/profile"
-                className="mobile-drawer-user-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <UserRound size={16} />
-                <span>My Profile</span>
-              </Link>
-              <button
-                type="button"
-                className="mobile-drawer-user-link mobile-drawer-logout"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleLogout();
-                }}
-              >
-                <LogOut size={16} />
-                <span>Logout</span>
-              </button>
-            </div>
           )}
 
           {isHome ? (
@@ -323,6 +294,13 @@ export default function SiteHeader() {
           setAuthModalOpen(false);
         }}
       />
+
+      {user && (
+        <StudentQrAttendance
+          hideTrigger
+          openSignal={attendanceOpenSignal}
+        />
+      )}
     </>
   );
 }

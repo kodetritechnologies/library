@@ -162,6 +162,17 @@ export default async function SiteFooter() {
               <FaHeart />
             </span>
           </p>
+
+          <p className="footer-credit">
+            Designed by{" "}
+            <a
+              href="https://kodetri.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Kodetri Technologies
+            </a>
+          </p>
         </div>
       </div>
     </footer>

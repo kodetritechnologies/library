@@ -5,7 +5,7 @@ import Plan from "@/lib/db/models/Plan";
 import generateOptions from "@/lib/helpers/generateOptions";
 import generateSearchQuery from "@/lib/helpers/generateSearchQuery";
 import { slugify } from "@/lib/helpers/slugify";
-import { getAdminSession } from "@/lib/auth";
+import { getSuperAdminSession } from "@/lib/auth";
 import { firstError, validatePlanItem } from "@/lib/settings-validation";
 
 export async function GET(req: NextRequest) {
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: Request) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

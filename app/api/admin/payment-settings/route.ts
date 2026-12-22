@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db/dbConnect";
 import PaymentConfig from "@/lib/db/models/PaymentConfig";
-import { getAdminSession } from "@/lib/auth";
+import { getSuperAdminSession } from "@/lib/auth";
 import { firstError, validatePaymentSettings } from "@/lib/settings-validation";
 
 export async function GET() {
-  const admin = await getAdminSession();
+  const admin = await getSuperAdminSession();
   if (!admin) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
@@ -27,7 +27,7 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const admin = await getAdminSession();
+  const admin = await getSuperAdminSession();
   if (!admin) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }

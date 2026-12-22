@@ -9,12 +9,14 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  QrCode,
 } from "lucide-react";
 
 interface ProfileDropdownProps {
   userName?: string;
   userEmail?: string;
   avatar?: string;
+  onAttendance?: () => void;
   onLogout: () => void;
 }
 
@@ -22,6 +24,7 @@ export default function ProfileDropdown({
   userName = "Library Member",
   userEmail = "member@example.com",
   avatar,
+  onAttendance,
   onLogout,
 }: ProfileDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,6 +46,11 @@ export default function ProfileDropdown({
       document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, []);
+
+  const handleAttendance = () => {
+    setIsOpen(false);
+    onAttendance?.();
+  };
 
   const handleLogout = () => {
     setIsOpen(false);
@@ -150,6 +158,17 @@ export default function ProfileDropdown({
               <LayoutDashboard size={18} />
               <span>Dashboard</span>
             </Link>
+
+            {onAttendance && (
+              <button
+                type="button"
+                className="profile-menu-item"
+                onClick={handleAttendance}
+              >
+                <QrCode size={18} />
+                <span>Attendance</span>
+              </button>
+            )}
 
           </div>
 

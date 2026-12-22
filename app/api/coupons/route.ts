@@ -3,12 +3,12 @@ import dbConnect from "@/lib/db/dbConnect";
 import Coupon from "@/lib/db/models/Coupon";
 import generateOptions from "@/lib/helpers/generateOptions";
 import generateSearchQuery from "@/lib/helpers/generateSearchQuery";
-import { getAdminSession } from "@/lib/auth";
+import { getSuperAdminSession } from "@/lib/auth";
 import { firstError, validateCouponItem } from "@/lib/settings-validation";
 
 export async function GET(req: NextRequest) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     await dbConnect();
     const options = generateOptions(req);
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: Request) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     await dbConnect();
     const body = await req.json();

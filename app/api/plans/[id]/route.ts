@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/db/dbConnect";
 import Plan from "@/lib/db/models/Plan";
-import { getAdminSession } from "@/lib/auth";
+import { getSuperAdminSession } from "@/lib/auth";
 
 export async function GET(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     await dbConnect();
     const { id } = await context.params;
@@ -30,7 +30,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
@@ -81,7 +81,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

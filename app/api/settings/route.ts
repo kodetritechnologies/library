@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db/dbConnect";
 import Setting from "@/lib/db/models/Setting";
-import { getAdminSession } from "@/lib/auth";
+import { getSuperAdminSession } from "@/lib/auth";
 import {
   firstError,
   validateGeneralSettings,
@@ -50,7 +50,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   try {
-    const admin = await getAdminSession();
+    const admin = await getSuperAdminSession();
     if (!admin) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

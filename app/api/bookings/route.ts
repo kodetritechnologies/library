@@ -12,13 +12,7 @@ import {
   getTodayIso,
   shiftsConflict,
 } from "@/lib/booking-utils";
-
-function makeReceiptNumber(): string {
-  const d = new Date();
-  const ymd = d.toISOString().slice(0, 10).replace(/-/g, "");
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `AAI-${ymd}-${rand}`;
-}
+import { makeReceiptNumber } from "@/lib/helpers/receipt-number";
 
 export async function GET(req: NextRequest) {
   try {

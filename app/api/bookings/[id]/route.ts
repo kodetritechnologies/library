@@ -8,13 +8,7 @@ import {
   getTodayIso,
   shiftsConflict,
 } from "@/lib/booking-utils";
-
-function makeReceiptNumber(): string {
-  const d = new Date();
-  const ymd = d.toISOString().slice(0, 10).replace(/-/g, "");
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `AAI-${ymd}-${rand}`;
-}
+import { makeReceiptNumber } from "@/lib/helpers/receipt-number";
 
 export async function PATCH(
   req: Request,
@@ -68,6 +62,34 @@ export async function PATCH(
     if (body.action === "renew" && admin) {
       const extendDays = Math.max(1, Number(body.durationDays) || existing.durationDays || 30);
       const today = getTodayIso();
+
+      // Prevent renewal if another active booking already holds this seat & conflicting shift
+      if (existing.seatNumber) {
+        const others = await Booking.find({
+          _id: { $ne: existing._id },
+          deletedAt: null,
+          status: "confirmed",
+          seatNumber: existing.seatNumber,
+          $or: [
+            { endDate: { $gte: today } },
+            { endDate: { $exists: false } },
+            { endDate: "" },
+          ],
+        })
+          .select("shift customerName")
+          .lean();
+
+        const conflict = others.find((b) => shiftsConflict(b.shift, existing.shift));
+        if (conflict) {
+          return NextResponse.json(
+            {
+              message: `Cannot renew: Seat ${existing.seatNumber} is currently allotted to ${conflict.customerName} in "${conflict.shift}" shift.`,
+            },
+            { status: 409 }
+          );
+        }
+      }
+
       const baseStart =
         existing.endDate && existing.endDate >= today
           ? computeEndDate(existing.endDate, 2) // day after current endDate

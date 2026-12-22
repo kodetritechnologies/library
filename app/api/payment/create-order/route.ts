@@ -115,6 +115,7 @@ export async function POST(req: NextRequest) {
         planName: plan.name,
         planPrice: plan.price,
         discount,
+        couponCode: couponCode && discount > 0 ? couponCode : undefined,
         seatNumber,
         shift,
         startDate,
@@ -161,9 +162,11 @@ export async function POST(req: NextRequest) {
     const amountInPaise = Math.round(payable * 100);
     const receiptId = `AAI_${String(booking._id).slice(-8)}_${Date.now()}`.slice(0, 40);
 
-    // Demo fallback in non-production when Razorpay keys are not configured yet
+    // Demo fallback only in non-production when demo payments are explicitly enabled or test keys aren't configured
     const shouldUseDemo =
-      !isLive && (Boolean(body.useDemo) || !keyId || !keySecret || (settings && !settings.isActive));
+      !isLive &&
+      process.env.NODE_ENV !== "production" &&
+      (process.env.ALLOW_DEMO_PAYMENTS === "true" || !keyId || !keySecret || (settings && !settings.isActive));
 
     if (shouldUseDemo) {
       const demoOrderId = `demo_order_${Date.now()}`;

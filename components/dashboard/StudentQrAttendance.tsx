@@ -27,7 +27,15 @@ interface ScanPreview {
   } | null;
 }
 
-export default function StudentQrAttendance() {
+interface StudentQrAttendanceProps {
+  hideTrigger?: boolean;
+  openSignal?: number;
+}
+
+export default function StudentQrAttendance({
+  hideTrigger = false,
+  openSignal = 0,
+}: StudentQrAttendanceProps = {}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -50,6 +58,13 @@ export default function StudentQrAttendance() {
   useEffect(() => {
     return () => stopCamera();
   }, []);
+
+  useEffect(() => {
+    if (openSignal > 0) {
+      void openScanner();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSignal]);
 
   const closeScanner = () => {
     stopCamera();
@@ -203,27 +218,29 @@ export default function StudentQrAttendance() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={openScanner}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          padding: "7px 13px",
-          borderRadius: 8,
-          background: "#fff8eb",
-          border: "1px solid #ecd49f",
-          color: "#8a5a10",
-          fontSize: "0.82rem",
-          fontWeight: 700,
-          cursor: "pointer",
-          whiteSpace: "nowrap",
-        }}
-      >
-        <FaQrcode size={12} />
-        Scan Attendance QR
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          onClick={openScanner}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            padding: "7px 13px",
+            borderRadius: 8,
+            background: "#fff8eb",
+            border: "1px solid #ecd49f",
+            color: "#8a5a10",
+            fontSize: "0.82rem",
+            fontWeight: 700,
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <FaQrcode size={12} />
+          Scan Attendance QR
+        </button>
+      )}
 
       {/* Camera Scanner Modal */}
       <AdminModal

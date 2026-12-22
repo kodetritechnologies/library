@@ -5,14 +5,10 @@ import PaymentConfig from "@/lib/db/models/PaymentConfig";
 import Booking from "@/lib/db/models/Booking";
 import Payment from "@/lib/db/models/Payment";
 import Coupon from "@/lib/db/models/Coupon";
+import { getCustomerSession } from "@/lib/auth";
 import { resolvePaymentMode } from "@/lib/payment-mode";
 import { getTodayIso } from "@/lib/booking-utils";
-
-function makeReceiptNumber(): string {
-  const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `AAI-${ymd}-${rand}`;
-}
+import { makeReceiptNumber } from "@/lib/helpers/receipt-number";
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,9 +44,25 @@ export async function POST(req: NextRequest) {
     }
 
     if (isDemo) {
-      if (isLive) {
+      if (isLive || process.env.NODE_ENV === "production") {
         return NextResponse.json(
           { success: false, error: "Demo payment is disabled in LIVE mode." },
+          { status: 403 }
+        );
+      }
+      const customer = await getCustomerSession();
+      if (!customer) {
+        return NextResponse.json(
+          { success: false, error: "Please sign in to verify demo payment." },
+          { status: 401 }
+        );
+      }
+      const isOwner =
+        booking.customerId === customer.id ||
+        booking.customerEmail === customer.email;
+      if (!isOwner) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden: not your booking." },
           { status: 403 }
         );
       }
@@ -173,10 +185,12 @@ export async function POST(req: NextRequest) {
         collectedBy: "Razorpay",
       });
 
-      const couponMatch = String(booking.notes || "").match(/Coupon:\s*([A-Z0-9_-]+)/i);
-      if (couponMatch?.[1]) {
+      const usedCoupon =
+        booking.couponCode ||
+        String(booking.notes || "").match(/Coupon:\s*([A-Z0-9_-]+)/i)?.[1];
+      if (usedCoupon) {
         await Coupon.updateOne(
-          { code: couponMatch[1].toUpperCase() },
+          { code: usedCoupon.toUpperCase() },
           { $inc: { usedCount: 1 } }
         );
       }
