@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
   const [step, setStep] = useState<"email" | "otp">("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
-  const [otpLength, setOtpLength] = useState(4);
+  const [otpLength, setOtpLength] = useState(6);
   const [info, setInfo] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

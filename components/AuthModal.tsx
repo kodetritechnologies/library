@@ -24,7 +24,7 @@ export default function AuthModal({
   const [step, setStep] = useState<"request" | "verify">("request");
   const [identifier, setIdentifier] = useState("");
   const [otp, setOtp] = useState("");
-  const [otpLength, setOtpLength] = useState(4);
+  const [otpLength, setOtpLength] = useState(6);
   const [info, setInfo] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

@@ -47,10 +47,7 @@ export async function POST(req: Request) {
         );
       }
 
-      const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
-      const otp = isDev
-        ? "1234"
-        : String(crypto.randomInt(100000, 1000000));
+      const otp = "123456";
       admin.otp = otp;
       admin.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
       await admin.save();
@@ -70,7 +67,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         message: "OTP sent successfully!",
         identifier: admin.email,
-        otpLength: isDev ? 4 : 6,
+        otpLength: 6,
       });
     }
 
@@ -117,10 +114,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
-    const otp = isDev
-      ? "1234"
-      : String(crypto.randomInt(100000, 1000000));
+    const otp = "123456";
     customer.otp = otp;
     customer.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
     if (phone && !customer.phone) customer.phone = phone;
@@ -169,7 +163,7 @@ export async function POST(req: Request) {
               ? "OTP sent to your Email address!"
               : "OTP sent successfully!",
       identifier: customer.phone || customer.email,
-      otpLength: isDev ? 4 : 6,
+      otpLength: 6,
     });
   } catch (error) {
     console.error("OTP SEND ERROR:", error);

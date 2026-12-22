@@ -24,15 +24,12 @@ export async function POST(req: Request) {
     const email = String(body.email || "").trim().toLowerCase();
     const otp = String(body.otp || "").replace(/\D/g, "").trim();
 
-    const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
-    const isValidOtpLength = isDev
-      ? otp.length === 4 || otp.length === 6
-      : otp.length === 6;
+    const isValidOtpLength = otp.length === 6;
 
     if (type === "admin") {
       if (!email || !isValidOtpLength) {
         return NextResponse.json(
-          { message: isDev ? "Valid email and 4-digit OTP are required." : "Valid email and 6-digit OTP are required." },
+          { message: "Valid email and 6-digit OTP are required." },
           { status: 400 }
         );
       }
@@ -88,7 +85,7 @@ export async function POST(req: Request) {
 
     if ((!phone && !email) || !isValidOtpLength) {
       return NextResponse.json(
-        { message: isDev ? "Valid mobile/email and 4-digit OTP are required." : "Valid mobile/email and 6-digit OTP are required." },
+        { message: "Valid mobile/email and 6-digit OTP are required." },
         { status: 400 }
       );
     }
