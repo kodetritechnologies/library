@@ -8,6 +8,8 @@ import Customer from "@/lib/db/models/Customer";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { sendEmail } from "@/lib/email";
+import { hashOtp } from "@/lib/helpers/otp";
+import { findValidReferrer } from "@/lib/helpers/referral";
 
 export async function POST(req: Request) {
   try {
@@ -35,6 +37,14 @@ export async function POST(req: Request) {
         );
       }
 
+      const idRl = checkRateLimit(`otp-send:admin:${emailInput}`, 4, 60_000);
+      if (!idRl.allowed) {
+        return NextResponse.json(
+          { message: "Too many OTP requests for this email. Please wait a minute." },
+          { status: 429 }
+        );
+      }
+
       let admin = await Admin.findOne({ email: emailInput, deletedAt: null });
       if (!admin) {
         await ensureSeeded();
@@ -47,12 +57,13 @@ export async function POST(req: Request) {
         );
       }
 
-      const otp = "123456";
-      admin.otp = otp;
+      const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
+      const otp = isDev ? "123456" : String(crypto.randomInt(100000, 1000000));
+      admin.otp = hashOtp(otp);
       admin.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
       await admin.save();
 
-      await sendEmail({
+      const mailRes = await sendEmail({
         to: admin.email,
         subject: "Admin Login OTP — Apna Abhyas Indore",
         text: `Your Apna Abhyas Indore Admin Panel login OTP is ${otp}. Valid for 10 minutes. Do not share this code with anyone.`,
@@ -63,6 +74,13 @@ export async function POST(req: Request) {
           <p style="margin:16px 0 0;font-size:13px;color:#6e584a;">This OTP is valid for 10 minutes. Never share it with anyone.</p>
         </div>`,
       });
+
+      if (!isDev && !mailRes.sent) {
+        return NextResponse.json(
+          { message: "Unable to send OTP email right now. Please check SMTP settings or try again." },
+          { status: 503 }
+        );
+      }
 
       return NextResponse.json({
         message: "OTP sent successfully!",
@@ -84,6 +102,15 @@ export async function POST(req: Request) {
       );
     }
 
+    const targetKey = phone || emailInput;
+    const targetRl = checkRateLimit(`otp-send:customer:${targetKey}`, 4, 60_000);
+    if (!targetRl.allowed) {
+      return NextResponse.json(
+        { message: "Too many OTP requests for this account. Please wait a minute." },
+        { status: 429 }
+      );
+    }
+
     let customer = phone
       ? await Customer.findOne({ phone, deletedAt: null })
       : null;
@@ -96,11 +123,16 @@ export async function POST(req: Request) {
         emailInput || `${phone}@otp.apnaabhyasindore.com`;
       const randomSecret = crypto.randomBytes(24).toString("hex");
       const hashedPassword = await bcrypt.hash(randomSecret, 10);
+      const refInput = String(body.referralCode || "").trim().toUpperCase();
+      const referrer = refInput
+        ? await findValidReferrer(refInput, undefined, derivedEmail)
+        : null;
       customer = await Customer.create({
         name: name || (phone ? `Student ${phone.slice(-4)}` : emailInput.split("@")[0]),
         email: derivedEmail,
         phone: phone || "",
         password: hashedPassword,
+        referredBy: referrer?.referralCode || "",
         isActive: true,
       });
     } else if (name && customer.name.startsWith("Student ")) {
@@ -114,8 +146,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const otp = "123456";
-    customer.otp = otp;
+    const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
+    const otp = isDev ? "123456" : String(crypto.randomInt(100000, 1000000));
+    customer.otp = hashOtp(otp);
     customer.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
     if (phone && !customer.phone) customer.phone = phone;
     await customer.save();
@@ -147,6 +180,13 @@ export async function POST(req: Request) {
         </div>`,
       });
       if (mailRes.sent) sentViaEmail = true;
+    }
+
+    if (!isDev && !sentViaWhatsApp && !sentViaEmail) {
+      return NextResponse.json(
+        { message: "Could not deliver OTP via WhatsApp or Email. Please try again later." },
+        { status: 503 }
+      );
     }
 
     if (sentViaWhatsApp && sentViaEmail) delivery = "both";

@@ -14,8 +14,8 @@
 | **TypeScript (`tsc --noEmit`)** | ✅ Pass | `0` errors |
 | **ESLint (modified files verified)** | ✅ Fixed | **`0` errors + `0` warnings** — sabhi `9` errors aur `9` warnings fix karke verify kar diye gaye |
 | **Feature Completeness** | 🟢 ~92% Done | Public site, Student Dashboard, Admin Panel (22 sections), Razorpay, OTP Auth, QR Attendance, Lockers, Coupons, Notices, RBAC, PDFs, SEO sab built hai |
-| **Security & RBAC** | 🟢 Hardened | Sabhi Admin-only APIs ab `getSuperAdminSession()` se locked hain, Razorpay demo verify secured hai, couponCode & receipt IDs fixed. Baaki: DB secrets encryption & seed password env var |
-| **Git Working Tree** | 🟡 Dirty | Sirf `1` commit (`88d22d0 first commit`); baaki **poora upgrade uncommitted** hai (`~49` modified/deleted + bahut saare untracked files) |
+| **Security & RBAC** | 🟢 Hardened | Admin-only APIs locked (`getSuperAdminSession`), Razorpay demo verify + couponCode + receipt IDs fixed, OTP hardcoded `"123456"` removed in prod, seed env var enforced, upload magic-bytes + rate limits added. Remaining: DB secrets encryption & desk QR token |
+| **Git Working Tree** | 🟡 Small Uncommitted Batch | Pehla bada upgrade pushed (`6137d4b`); ab sirf latest `14` files (security/OTP/cleanup fixes) commit & push karna baaki hain |
 | **Production Readiness** | 🟡 Almost Ready | Lint errors, RBAC bugs, local `app/uploads/` storage, aur `.env` production config fix karne ke baad ready hoga |
 
 ---
@@ -86,15 +86,15 @@
 
 | # | Feature / Gap | Status | Details |
 | :- | :--- | :---: | :--- |
-| 1 | **Git Commits & Branch Hygiene** | ❌ Pending | `first commit` ke baad poora project uncommitted hai. Deployment/rollback ke liye clean commits zaroori hain. |
+| 1 | **Git Commits & Branch Hygiene** | 🟡 Mostly Done | Main upgrade commit & push ho chuka (`9fcc97d` → `6137d4b`). Sirf latest `14` security/OTP/cleanup files commit karna baaki hain. |
 | 2 | **Automated Test Suite** | ❌ Missing | Koi unit, integration, ya E2E tests (`vitest`/`jest`/`playwright`) nahi hain — especially Razorpay verify/webhook, booking conflicts, aur RBAC ke liye. |
 | 3 | **Cloud Media Storage (Production Uploads)** | ❌ Missing | `app/api/upload/route.ts` images ko local disk (`app/uploads/`) me save karta hai. Serverless/Vercel deploy pe uploaded images **ud jayengi**. Cloudinary / S3 / R2 integrate karna chahiye. |
 | 4 | **Production `.env` Variables** | 🟡 Partial | `.env` me abhi sirf `DB_URL`, `JWT_SECRET`, `NEXT_PUBLIC_SITE_URL`, `NODE_ENV` hain. `CRON_SECRET`, `RAZORPAY_*` (fallback), aur SMTP/WhatsApp env vars production checklist me add karein. |
 | 5 | **Persistent / Distributed Rate Limiting** | 🟡 Partial | `lib/rate-limit.ts` in-memory `Map` use karta hai — restart pe reset hota hai aur expired keys clean nahi hotin. Upstash Redis ya Mongo TTL recommended. |
-| 6 | **Referral Reward Redemption Logic** | 🟡 Partial | `Customer` model me `referralCode` / `referredBy` hai aur dashboard pe code dikhta hai, par **signup/checkout pe referral discount automatically apply** karne ka complete flow nahi dikha. |
+| 6 | **Referral Reward Redemption Logic** | ✅ Done | `lib/helpers/referral.ts` banake `auth/register`, `auth/otp/send` (`referredBy`), `coupons/validate`, aur `payment/create-order` me wire kiya (no self-referral, first confirmed booking only, ₹100 default via `REFERRAL_DISCOUNT_AMOUNT`). |
 | 7 | **Dedicated Reminder Scheduling / Deduplication** | 🟡 Partial | `/api/cron/reminders` endpoint hai, par automatic daily cron job (Vercel Cron / server cron) configured nahi hai aur `lastReminderSentAt` na hone se duplicate reminders ja sakte hain. |
 | 8 | **Clean Lint / CI Pipeline** | 🟡 Partial | ESLint ab **0 errors / 0 warnings** ✅; GitHub Actions CI (`tsc`, `lint`, `build`) setup abhi bacha hai. |
-| 9 | **Old Branding Asset Cleanup** | 🟡 Partial | `lib/seed.ts:40` ka purana `vikramadityalibrary.com` query fix ho gaya ✅; `public/images/vikramaditya-logo*.svg` review/cleanup abhi bacha hai. |
+| 9 | **Old Branding Asset Cleanup** | ✅ Done | `lib/seed.ts:40` query fixed aur unused `public/images/vikramaditya-logo*.svg` delete kar diye gaye. |
 
 ---
 
@@ -108,7 +108,7 @@
 | ✅ **Done** | **RBAC Bypass on Plans, Coupons & Settings APIs** | [app/api/plans/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/plans/route.ts#L38), [app/api/coupons/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/coupons/route.ts#L11), [app/api/settings/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/settings/route.ts#L53) | `plans` (`POST`), `plans/[id]` (`GET`/`PATCH`/`DELETE`), `coupons` (`GET`/`POST`), `coupons/[id]` (`GET`/`PATCH`/`DELETE`), aur `settings` (`PUT`) sabhi me `getSuperAdminSession()` lagake verified. |
 | ✅ **Done** | **Unauthenticated Demo Payment Verify** | [app/api/payment/verify/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/verify/route.ts#L51-L75) | Demo path pe `NODE_ENV !== "production"` guard + `getCustomerSession()` ownership check lagaya. |
 | ✅ **Done** | **Demo Order Bypass in `test` Mode** | [app/api/payment/create-order/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/create-order/route.ts#L166-L170) | `body.useDemo` client flag hata kar `NODE_ENV !== "production"` + `ALLOW_DEMO_PAYMENTS === "true"` ya missing keys pe restrict kiya. |
-| 🟠 **Medium** | **Hardcoded Default Admin Password in Auto-Seed** | [lib/seed.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/lib/seed.ts#L36-L51) | **Stale email query fixed (`✅`):** `admin@vikramadityalibrary.com` → `admin@apnaabhyasindore.com`. **Still open:** `Admin@123` default password hardcoded hai aur auto-seed public routes pe chalta hai. |
+| ✅ **Done** | **Hardcoded Default Admin Password in Auto-Seed** | [lib/seed.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/lib/seed.ts#L36-L60) | Stale `admin@vikramadityalibrary.com` query fixed, aur ab `SEED_ADMIN_PASSWORD` env var required hai production me (`Admin@123` sirf local dev fallback). |
 | 🟠 **Medium** | **Plaintext API Secrets in MongoDB** | `app/api/admin/{smtp,whatsapp,payment}-settings/route.ts` | SMTP password, WhatsApp access token, Razorpay key secrets & webhook secret DB me unencrypted store ho rahe hain. **Fix:** AES-256-GCM encryption at rest ya environment variables use karein. |
 
 ### 🟠 Functional & Logic Bugs
@@ -118,12 +118,12 @@
 | ✅ **Done** | **Brittle Coupon Tracking via Notes Regex** | [lib/db/models/Booking.tsx](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/lib/db/models/Booking.tsx), [app/api/payment/create-order/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/create-order/route.ts), [app/api/payment/verify/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/verify/route.ts), [app/api/payment/webhook/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/webhook/route.ts) | `Booking` schema me dedicated `couponCode` field add karke `create-order`, `verify`, aur `webhook` me wire kar diya (legacy regex fallback safe rakha). |
 | ✅ **Done** | **Receipt Number Collision Risk** | [lib/helpers/receipt-number.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/lib/helpers/receipt-number.ts) | Shared `makeReceiptNumber()` (`crypto.randomBytes(3).toString("hex")`) banake `bookings`, `bookings/[id]`, `payment/verify`, aur `payment/webhook` me reuse kiya. |
 | ✅ **Done** | **Renewal Doesn't Check Seat Conflict** | [app/api/bookings/[id]/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/bookings/%5Bid%5D/route.ts#L67-L95) | `action: "renew"` se pehle active seat + conflicting shift check lagaya (`409 Conflict`). |
-| 🟠 **Medium** | **OTP Generation & Silent Failure** | [app/api/auth/otp/send/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/auth/otp/send/route.ts#L49-L170) | **`crypto.randomInt()` fixed (`✅`):** `otp/send` aur `forgot-password` dono me `Math.random()` replace karke `crypto.randomInt(100000, 1000000)` lagaya + unused `mailRes` hataya. **Still open:** OTP DB hashing, per-phone/email rate limit, aur silent delivery failure handling. |
-| 🟠 **Medium** | **Self-Attendance Without Desk QR Verification** | [app/api/attendance/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/attendance/route.ts#L238-L299) | Logged-in student ghar baithe `POST /api/attendance` call karke present mark kar sakta hai; duplicate open check-in check bhi nahi hai. **Fix:** Rotating desk QR token verify karein & duplicate open session block karein. |
+| ✅ **Done** | **OTP Generation, Hashing & Delivery Check** | [app/api/auth/otp/send/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/auth/otp/send/route.ts), [lib/helpers/otp.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/lib/helpers/otp.ts) | Hardcoded `"123456"` hataya (prod me `crypto.randomInt`), DB me SHA-256 hash + `crypto.timingSafeEqual` verify (`otp/verify` & `reset-password`), per-email/phone rate limit, aur prod delivery fail pe `503`. |
+| 🟠 **Medium** | **Self-Attendance Without Desk QR Verification** | [app/api/attendance/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/attendance/route.ts#L263-L295) | **Duplicate open check-in fixed (`✅`):** Same student ke liye same day duplicate open session block (`409 Conflict`). **Still open:** Rotating desk QR token verification. |
 | ✅ **Done** | **Non-Constant-Time Signature Comparison** | [app/api/payment/verify/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/verify/route.ts#L125-L132), [app/api/payment/webhook/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/payment/webhook/route.ts#L48-L55) | `crypto.timingSafeEqual` with hex buffer length check lagake fix & verify kiya. |
-| 🟡 **Low** | **Client `planPrice` Fallback on Public Booking POST** | [app/api/bookings/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/bookings/route.ts#L112-L130) | Agar `planId` missing ho to `body.planPrice` directly accept hota hai (though non-admin status `"new"` hi rehta hai). `planId` required ya server lookup enforce karein. |
-| 🟡 **Low** | **Side-Effecting GET on Cron Reminders + No Dedup** | [app/api/cron/reminders/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/cron/reminders/route.ts#L96-L98) | `GET` directly `POST` ko call karta hai, aur reminder deduplication (`lastReminderSentAt`) nahi hai — double trigger pe duplicate WhatsApp/Email jayenge. |
-| 🟡 **Low** | **Upload Route Trusts Client MIME Type & Allows Any Customer** | [app/api/upload/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/upload/route.ts#L20-L43) | Sirf `file.type` check hota hai (no magic-byte verification) aur koi bhi customer bina rate limit 5 MB upload kar sakta hai. |
+| ✅ **Done** | **Client `planPrice` Fallback on Public Booking POST** | [app/api/bookings/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/bookings/route.ts#L105-L141) | Non-admin requests me client `body.planPrice` ignore karke server DB (`Plan` by `planId` or `name`) se lookup enforce kiya (`400` if invalid). |
+| ✅ **Done** | **Cron Reminders Deduplication** | [app/api/cron/reminders/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/cron/reminders/route.ts#L21-L82), [lib/db/models/Booking.tsx](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/lib/db/models/Booking.tsx) | `Booking.lastReminderSentAt` add kiya — same day duplicate reminders skip hote hain (`?force=true` override ke saath). |
+| ✅ **Done** | **Upload Magic-Byte Check & Rate Limit** | [app/api/upload/route.ts](file:///d:/CodeTriTechnologies/Projects/E-commerce/library/app/api/upload/route.ts#L10-L85) | JPG/PNG/GIF/WebP magic-byte content validation + per-user/IP rate limit (`15/min`) lagaya. *(Future: Cloudinary/R2 cloud storage.)* |
 
 ### ✅ ESLint Issues (All 9 Errors & 9 Warnings Fixed & Verified)
 
@@ -135,7 +135,7 @@ All modified files verified with `npx eslint ...` (exit code `0`, `0` errors, `0
 - [x] `PaymentSettingsManager.tsx`, `SettingsManager.tsx`, `SmtpSettingsManager.tsx`, `SocialLinksManager.tsx`, `StaffManager.tsx`, `WhatsAppSettingsManager.tsx` — removed unused `firstError`
 
 > **Doc Drift Note:** Purani `LIBRARY_WEBSITE_ANALYSIS.md` me 2 cheezein outdated hain:
-> 1. Wahan "Zero ESLint errors/warnings" likha hai, par abhi `9 errors + 9 warnings` hain.
+> 1. Wahan pehle "Zero ESLint errors/warnings" likha tha; audit ke waqt `9 errors + 9 warnings` mile the jo ab saare fix & verify ho chuke hain (`0 errors, 0 warnings`).
 > 2. Wahan `/admin/receipt/[id]` route ka zikr hai, jo ab exist nahi karta (client-side `lib/helpers/receipt-pdf.ts` use hota hai; student ke liye `/dashboard/receipt/[id]` exist karta hai).
 
 ---
@@ -143,25 +143,22 @@ All modified files verified with `npx eslint ...` (exit code `0`, `0` errors, `0
 ## 6. Actionable Suggestions (Priority Order)
 
 ### 🔥 Immediate (Before Going Live)
-1. **RBAC Lock-down:** `payment-settings`, `plans`, `coupons`, aur `settings` APIs me `getSuperAdminSession()` lagayein (plus unke `[id]` routes bhi double-check karein).
-2. **ESLint 0 Errors:** `FacilityEditForm` / `PlanEditForm` me icon component ko render se bahar resolve karein, aur 6 components me `set-state-in-effect` warnings/errors clean karein. Unused imports (`firstError`, `mailRes`, `FaPrint`) hata dein.
-3. **Payment Hardening:**
-   - `POST /api/payment/verify` me auth check + `timingSafeEqual` lagayein.
-   - `Booking` schema me proper `couponCode` field add karein (notes regex hatayein).
-   - `makeReceiptNumber()` ko collision-proof banayein (e.g., `lib/helpers/receipt-number.ts` shared helper).
-4. **Seed & Brand Cleanup:** `lib/seed.ts` me hardcoded `Admin@123` aur `admin@vikramadityalibrary.com` query fix karein; unused `vikramaditya-logo*.svg` review/remove karein.
-5. **Commit Current Work:** Logical feature commits me saare uncommitted changes save karein taaki rollback safe rahe.
+1. ~~**RBAC Lock-down:**~~ ✅ Done (`payment-settings`, `plans`, `plans/[id]`, `coupons`, `coupons/[id]`, `settings` `PUT` locked with `getSuperAdminSession()`).
+2. ~~**ESLint 0 Errors:**~~ ✅ Done (`9` errors + `9` warnings fixed & verified).
+3. ~~**Payment Hardening:**~~ ✅ Done (`verify` auth + `timingSafeEqual`, `Booking.couponCode`, collision-proof `makeReceiptNumber()`).
+4. ~~**Seed & Brand Cleanup:**~~ ✅ Done (`SEED_ADMIN_PASSWORD` env var + `admin@apnaabhyasindore.com` query + unused `vikramaditya-logo*.svg` removed).
+5. **Commit Current Work:** Pehla batch pushed (`6137d4b`); latest security fixes ko commit & push karna baaki hai.
 
 ### ⚡ Short-Term (Production Stability)
 6. **Cloud Storage for Uploads:** `app/api/upload/route.ts` ko Cloudinary / Cloudflare R2 / AWS S3 pe shift karein aur `app/uploads/` ko `.gitignore` me add karein.
-7. **OTP Security:** `crypto.randomInt()` use karein, OTP hash karke store karein, per-phone/email rate limit lagayein, aur provider fail hone pe honest error message bhejein.
-8. **Reminder Deduplication:** `Booking` me `lastReminderSentAt` field add karein aur daily cron configure karein.
-9. **Renewal Conflict Check:** `PATCH /api/bookings/[id]` (`action: "renew"`) me overlapping booking conflict check add karein.
+7. ~~**OTP Security:**~~ ✅ Done (`crypto.randomInt()`, SHA-256 DB hash + `timingSafeEqual`, per-email/phone rate limit, `503` on delivery failure).
+8. ~~**Reminder Deduplication:**~~ ✅ Done (`Booking.lastReminderSentAt` + `?force=true`).
+9. ~~**Renewal Conflict Check:**~~ ✅ Done (`PATCH /api/bookings/[id]` returns `409 Conflict` if seat is already allotted).
 
 ### 🚀 Long-Term (Quality & Scale)
 10. **Automated Testing:** Playwright / Vitest se critical flows (Auth OTP, Razorpay verify/webhook, Seat conflict, RBAC) ke smoke tests add karein.
 11. **Redis / Mongo Rate Limiter:** `lib/rate-limit.ts` ko distributed store pe migrate karein with automatic expiry cleanup.
-12. **Referral Discount Automation:** `referredBy` code ko checkout/registration me actual ₹/percent discount ke saath wire karein.
+12. ~~**Referral Discount Automation:**~~ ✅ Done (`lib/helpers/referral.ts` wired into signup, `/api/coupons/validate`, and `/api/payment/create-order`).
 13. **Secret Encryption:** DB me stored third-party credentials (SMTP, WhatsApp, Razorpay) ko AES-256-GCM se encrypt karein ya env vars ko primary source banayein.
 
 ---

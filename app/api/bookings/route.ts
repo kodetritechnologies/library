@@ -104,7 +104,7 @@ export async function POST(req: Request) {
     const customerPhone = String(body.customerPhone || "").trim();
     const planId = body.planId ? String(body.planId) : undefined;
     let planName = String(body.planName || "").trim();
-    let planPrice = Number(body.planPrice) || 0;
+    let planPrice = admin ? Number(body.planPrice) || 0 : 0;
     const shift = String(body.shift || "Morning (6 AM - 12 PM)").trim();
     const startDate = String(body.startDate || getTodayIso()).trim();
     const durationDays = Math.max(1, Number(body.durationDays) || 30);
@@ -122,7 +122,25 @@ export async function POST(req: Request) {
       if (foundPlan) {
         planName = foundPlan.name;
         planPrice = foundPlan.price;
+      } else if (!admin) {
+        return NextResponse.json(
+          { message: "Selected plan not found" },
+          { status: 400 }
+        );
       }
+    } else if (!admin && planName) {
+      const foundByName = await Plan.findOne({
+        name: planName,
+        deletedAt: null,
+      }).lean();
+      if (!foundByName) {
+        return NextResponse.json(
+          { message: "Please select a valid membership plan" },
+          { status: 400 }
+        );
+      }
+      planName = foundByName.name;
+      planPrice = foundByName.price;
     }
 
     if (!customerName || !customerEmail || !planName) {

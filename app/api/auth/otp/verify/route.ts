@@ -5,6 +5,7 @@ import Customer from "@/lib/db/models/Customer";
 import { generateToken } from "@/lib/jwt";
 import { ADMIN_COOKIE, CUSTOMER_COOKIE } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyOtpHash } from "@/lib/helpers/otp";
 
 export async function POST(req: Request) {
   try {
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
         !admin ||
         admin.isActive === false ||
         !admin.otp ||
-        admin.otp !== otp ||
+        !verifyOtpHash(admin.otp, otp) ||
         !admin.otpExpiresAt ||
         admin.otpExpiresAt.getTime() < Date.now()
       ) {
@@ -97,7 +98,7 @@ export async function POST(req: Request) {
     if (
       !customer ||
       !customer.otp ||
-      customer.otp !== otp ||
+      !verifyOtpHash(customer.otp, otp) ||
       !customer.otpExpiresAt ||
       customer.otpExpiresAt.getTime() < Date.now()
     ) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/db/dbConnect";
 import Customer from "@/lib/db/models/Customer";
+import { verifyOtpHash } from "@/lib/helpers/otp";
 
 export async function POST(req: Request) {
   try {
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     if (
       !customer ||
       !customer.otp ||
-      customer.otp !== otp ||
+      !verifyOtpHash(customer.otp, otp) ||
       !customer.otpExpiresAt ||
       customer.otpExpiresAt.getTime() < Date.now()
     ) {

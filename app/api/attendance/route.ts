@@ -261,6 +261,32 @@ export async function POST(req: Request) {
     }
 
     const today = getTodayIso();
+
+    // Prevent duplicate open check-in for the same student on the same day
+    if (identifier) {
+      const existingOpen = await Attendance.findOne({
+        deletedAt: null,
+        customerEmail: identifier,
+        date: today,
+        $or: [
+          { checkOutTime: { $exists: false } },
+          { checkOutTime: "" },
+          { checkOutTime: null },
+        ],
+      })
+        .select("checkInTime")
+        .lean();
+
+      if (existingOpen) {
+        return NextResponse.json(
+          {
+            message: `Already checked in today at ${existingOpen.checkInTime}. Please check out first.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const nowTime = new Date().toLocaleTimeString("en-IN", {
       hour: "2-digit",
       minute: "2-digit",

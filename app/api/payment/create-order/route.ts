@@ -5,7 +5,9 @@ import PaymentConfig from "@/lib/db/models/PaymentConfig";
 import Booking from "@/lib/db/models/Booking";
 import Plan from "@/lib/db/models/Plan";
 import Coupon from "@/lib/db/models/Coupon";
+import Customer from "@/lib/db/models/Customer";
 import { getCustomerSession } from "@/lib/auth";
+import { resolveReferralDiscount } from "@/lib/helpers/referral";
 import { resolvePaymentMode } from "@/lib/payment-mode";
 import {
   computeEndDate,
@@ -82,6 +84,8 @@ export async function POST(req: NextRequest) {
       }
 
       let discount = 0;
+      let appliedCode = "";
+      let isReferralDiscount = false;
       const couponCode = body.couponCode
         ? String(body.couponCode).trim().toUpperCase()
         : "";
@@ -102,6 +106,26 @@ export async function POST(req: NextRequest) {
               coupon.discountType === "percent"
                 ? Math.round((plan.price * coupon.discountValue) / 100)
                 : Math.min(plan.price, coupon.discountValue);
+            appliedCode = coupon.code;
+          }
+        } else {
+          const ref = await resolveReferralDiscount({
+            code: couponCode,
+            price: plan.price,
+            customerId: customer.id,
+            customerEmail: customer.email,
+          });
+          if (ref.valid) {
+            discount = ref.discount;
+            appliedCode = ref.code;
+            isReferralDiscount = true;
+            await Customer.updateOne(
+              {
+                _id: customer.id,
+                $or: [{ referredBy: "" }, { referredBy: { $exists: false } }],
+              },
+              { $set: { referredBy: ref.code } }
+            ).catch(() => {});
           }
         }
       }
@@ -115,13 +139,16 @@ export async function POST(req: NextRequest) {
         planName: plan.name,
         planPrice: plan.price,
         discount,
-        couponCode: couponCode && discount > 0 ? couponCode : undefined,
+        couponCode: appliedCode && discount > 0 && !isReferralDiscount ? appliedCode : undefined,
         seatNumber,
         shift,
         startDate,
         endDate,
         durationDays,
-        notes: couponCode && discount > 0 ? `${notes ? notes + " | " : ""}Coupon: ${couponCode} (-₹${discount})` : notes,
+        notes:
+          appliedCode && discount > 0
+            ? `${notes ? notes + " | " : ""}${isReferralDiscount ? "Referral" : "Coupon"}: ${appliedCode} (-₹${discount})`
+            : notes,
         status: "new",
         paymentStatus: "pending",
         paymentMode: "Online",

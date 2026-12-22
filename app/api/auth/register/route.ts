@@ -4,6 +4,7 @@ import dbConnect from "@/lib/db/dbConnect";
 import Customer from "@/lib/db/models/Customer";
 import { generateToken } from "@/lib/jwt";
 import { CUSTOMER_COOKIE } from "@/lib/auth";
+import { findValidReferrer } from "@/lib/helpers/referral";
 
 export async function POST(req: Request) {
   try {
@@ -38,12 +39,17 @@ export async function POST(req: Request) {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const refInput = String(body.referralCode || "").trim().toUpperCase();
+    const referrer = refInput
+      ? await findValidReferrer(refInput, undefined, email)
+      : null;
 
     const customer = await Customer.create({
       name,
       email,
       phone,
       password: hashedPassword,
+      referredBy: referrer?.referralCode || "",
       isActive: true,
     });
 

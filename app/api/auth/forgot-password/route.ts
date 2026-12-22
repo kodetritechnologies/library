@@ -5,6 +5,7 @@ import Customer from "@/lib/db/models/Customer";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { sendEmail } from "@/lib/email";
+import { hashOtp } from "@/lib/helpers/otp";
 
 export async function POST(req: Request) {
   try {
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     }
 
     const otp = String(crypto.randomInt(100000, 1000000));
-    customer.otp = otp;
+    customer.otp = hashOtp(otp);
     customer.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
     await customer.save();
 

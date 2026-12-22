@@ -34,21 +34,30 @@ export async function ensureSeeded() {
     const tasks: Promise<unknown>[] = [];
 
     if (!adminExists) {
-      const hash = await bcrypt.hash("Admin@123", 10);
-      tasks.push(
-        Admin.findOneAndUpdate(
-          { email: "admin@apnaabhyasindore.com" },
-          {
-            key: "primary-admin",
-            name: "Apna Abhyas Admin",
-            email: "admin@apnaabhyasindore.com",
-            password: hash,
-            role: "admin",
-            deletedAt: null,
-          },
-          { upsert: true }
-        )
-      );
+      const seedPassword =
+        process.env.SEED_ADMIN_PASSWORD?.trim() ||
+        (process.env.NODE_ENV === "production" ? "" : "Admin@123");
+      if (seedPassword) {
+        const hash = await bcrypt.hash(seedPassword, 10);
+        tasks.push(
+          Admin.findOneAndUpdate(
+            { email: "admin@apnaabhyasindore.com" },
+            {
+              key: "primary-admin",
+              name: "Apna Abhyas Admin",
+              email: "admin@apnaabhyasindore.com",
+              password: hash,
+              role: "admin",
+              deletedAt: null,
+            },
+            { upsert: true }
+          )
+        );
+      } else {
+        console.warn(
+          "SEED: Skipping default admin creation in production because SEED_ADMIN_PASSWORD is not set."
+        );
+      }
     }
   if (planCount === 0) {
     await Plan.insertMany([

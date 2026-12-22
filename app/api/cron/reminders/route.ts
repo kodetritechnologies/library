@@ -20,8 +20,9 @@ export async function POST(req: NextRequest) {
   await dbConnect();
   const today = getTodayIso();
   const in3Days = computeEndDate(today, 4);
+  const force = req.nextUrl.searchParams.get("force") === "true";
 
-  const bookings = await Booking.find({
+  const query: Record<string, unknown> = {
     deletedAt: null,
     status: "confirmed",
     $or: [
@@ -29,7 +30,12 @@ export async function POST(req: NextRequest) {
       { endDate: { $exists: true, $ne: "", $lt: today } },
       { paymentStatus: { $in: ["pending", "partial"] } },
     ],
-  }).lean();
+  };
+  if (!force) {
+    query.lastReminderSentAt = { $ne: today };
+  }
+
+  const bookings = await Booking.find(query).lean();
 
   let emailSent = 0;
   let whatsappSent = 0;
@@ -81,7 +87,14 @@ export async function POST(req: NextRequest) {
         anySent = true;
       }
     }
-    if (!anySent) skipped++;
+    if (!anySent) {
+      skipped++;
+    } else {
+      await Booking.updateOne(
+        { _id: b._id },
+        { $set: { lastReminderSentAt: today } }
+      );
+    }
   }
 
   return NextResponse.json({

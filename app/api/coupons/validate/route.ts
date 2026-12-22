@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db/dbConnect";
 import Coupon from "@/lib/db/models/Coupon";
 import { getTodayIso } from "@/lib/booking-utils";
+import { getCustomerSession } from "@/lib/auth";
+import { resolveReferralDiscount } from "@/lib/helpers/referral";
 
 export async function POST(req: Request) {
   try {
@@ -21,7 +23,27 @@ export async function POST(req: Request) {
     }).lean();
 
     if (!coupon) {
-      return NextResponse.json({ message: "Invalid or inactive coupon code" }, { status: 404 });
+      const customer = await getCustomerSession();
+      const ref = await resolveReferralDiscount({
+        code,
+        price,
+        customerId: customer?.id,
+        customerEmail: customer?.email,
+      });
+      if (ref.valid) {
+        return NextResponse.json({
+          valid: true,
+          isReferral: true,
+          code: ref.code,
+          discount: ref.discount,
+          finalAmount: Math.max(0, price - ref.discount),
+          message: ref.message,
+        });
+      }
+      return NextResponse.json(
+        { message: ref.message || "Invalid or inactive coupon code" },
+        { status: 404 }
+      );
     }
 
     if (coupon.validTill && coupon.validTill < getTodayIso()) {

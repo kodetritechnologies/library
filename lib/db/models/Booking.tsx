@@ -26,6 +26,7 @@ export interface IBooking {
   razorpayPaymentId?: string;
   couponCode?: string;
   isDemoOrder?: boolean;
+  lastReminderSentAt?: string;
   notes?: string;
   status: "new" | "confirmed" | "cancelled";
   deletedAt?: Date | null;
@@ -141,6 +142,10 @@ const BookingSchema = new Schema<IBooking>(
     isDemoOrder: {
       type: Boolean,
       default: false,
+    },
+    lastReminderSentAt: {
+      type: String,
+      trim: true,
     },
     notes: {
       type: String,
