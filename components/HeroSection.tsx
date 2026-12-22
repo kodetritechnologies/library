@@ -72,7 +72,7 @@ export default async function HeroSection() {
   const heroSubheading = info.heroSubheading || "Study Library";
   const heroTagline =
     info.heroTagline || "Stay focused — we'll take care of the rest!";
-  const heroImage = info.heroImage || "/images/hero-studyhall-clean.jpg";
+  const heroImage = info.heroImage || "/images/hero-studyhall-clean.webp";
   const libraryName = info.libraryName || "Apna Abhyas Indore";
 
   return (

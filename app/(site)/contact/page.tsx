@@ -173,7 +173,7 @@ export default function Page() {
         <div className="contact-hero-image">
 
           <Image
-            src="/images/contact-hero.jpg"
+            src="/images/contact-hero.webp"
             alt="Apna Abhyas Indore desk and books"
             fill
             priority

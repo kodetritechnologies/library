@@ -108,7 +108,7 @@ export default function Page() {
           </div>
 
           <Image
-            src="/images/about-hero.jpg"
+            src="/images/about-hero.webp"
             alt="Students studying in Apna Abhyas Indore"
             fill
             priority
@@ -131,7 +131,7 @@ export default function Page() {
         <div className="about-story-image">
 
           <Image
-            src="/images/about-building.jpg"
+            src="/images/about-building.webp"
             alt="Apna Abhyas Indore building"
             fill
             sizes="(max-width: 768px) 100vw, 35vw"
@@ -254,7 +254,7 @@ export default function Page() {
         <div className="about-mission-image">
 
           <Image
-            src="/images/about-student.jpg"
+            src="/images/about-student.webp"
             alt="Student focused on studying"
             fill
             sizes="(max-width: 768px) 100vw, 45vw"

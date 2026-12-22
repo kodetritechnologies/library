@@ -45,7 +45,7 @@ export default async function Page() {
 
         <div className="facilities-hero-image">
           <Image
-            src="/images/facilities/facilities-hero.jpg"
+            src="/images/facilities/facilities-hero.webp"
             alt="Apna Abhyas Indore study hall"
             fill
             priority

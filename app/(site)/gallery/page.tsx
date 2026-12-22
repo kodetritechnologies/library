@@ -132,7 +132,7 @@ export default function GalleryPage() {
 
         <div className="gallery-hero-image">
           <Image
-            src="/images/hero-studyhall-clean.jpg"
+            src="/images/hero-studyhall-clean.webp"
             alt="Apna Abhyas Indore Study Hall"
             fill
             priority

@@ -82,16 +82,21 @@ function numberToIndianWords(num: number): string {
 
 async function loadLogoDataUrl(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    return await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () =>
-        resolve(typeof reader.result === "string" ? reader.result : null);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(blob);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const loaded = await new Promise<boolean>((resolve) => {
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = url;
     });
+    if (!loaded || !img.naturalWidth) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0);
+    return canvas.toDataURL("image/png");
   } catch {
     return null;
   }
@@ -122,7 +127,7 @@ export async function downloadFeeReceiptPdf(
   doc.rect(margin - 3, 10, contentWidth + 6, 3, "F");
 
   // Logo
-  const logoDataUrl = await loadLogoDataUrl("/images/Apna Abhyas Indore EdTech Logo.png");
+  const logoDataUrl = await loadLogoDataUrl("/images/Apna Abhyas Indore EdTech Logo.webp");
   let headerTextX = margin + 1;
   if (logoDataUrl) {
     doc.addImage(logoDataUrl, "PNG", margin + 1, 18, 17, 17, undefined, "FAST");

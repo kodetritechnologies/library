@@ -101,7 +101,7 @@ export default function AdminLoginPage() {
       >
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <Image
-            src="/images/Apna Abhyas Indore EdTech Logo.png"
+            src="/images/Apna Abhyas Indore EdTech Logo.webp"
             alt="Apna Abhyas Indore"
             width={195}
             height={58}

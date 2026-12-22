@@ -128,7 +128,7 @@ export default function AuthModal({
 
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <Image
-            src="/images/Apna Abhyas Indore EdTech Logo.png"
+            src="/images/Apna Abhyas Indore EdTech Logo.webp"
             alt="Apna Abhyas Indore"
             width={190}
             height={58}

@@ -33,11 +33,10 @@
   max-width: 550px;
   margin: 15px 0;
 
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: clamp(38px, 5vw, 60px);
   line-height: 1.15;
   color: #30221E;
-  transform: rotate(-2deg);
 }
 
 .membership-hero-content h1 span {
@@ -52,7 +51,6 @@
 
   background: #E8A414;
   border-radius: 50%;
-  transform: rotate(-4deg);
 }
 
 .membership-hero-content > p {
@@ -109,7 +107,6 @@
   overflow: visible;
   border: 3px solid #E9B637;
   border-radius: 65px 45px 65px 45px;
-  transform: rotate(-1deg);
   box-shadow: 0 6px 18px rgba(120, 50, 20, 0.10);
 }
 
@@ -170,7 +167,6 @@
     #FFF9F0;
 
   box-shadow: 0 12px 30px rgba(120, 50, 20, 0.10);
-  transform: rotate(2deg);
 }
 
 .membership-art-icon {
@@ -189,7 +185,7 @@
 
 .membership-art-card h3 {
   color: #85182A;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 29px;
   margin: 0;
 }
@@ -225,7 +221,7 @@
   margin: 8px 0 0;
   color: #85182A;
 
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: clamp(30px, 4vw, 43px);
   line-height: 1.3;
 }
@@ -622,7 +618,7 @@
 .membership-cta h2 {
   margin: 0 0 7px;
   color: #FFF0DF;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 27px;
 }
 

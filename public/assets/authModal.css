@@ -116,7 +116,7 @@
   text-align: center;
   color: #85182A;
 
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 30px;
 
   margin: 0 0 7px;

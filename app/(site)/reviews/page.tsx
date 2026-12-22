@@ -297,7 +297,7 @@ export default function Page() {
         <div className="reviews-hero-image">
 
           <Image
-            src="/images/reviews-hero.jpg"
+            src="/images/reviews-hero.webp"
             alt="Student studying at Apna Abhyas Indore"
             fill
             priority

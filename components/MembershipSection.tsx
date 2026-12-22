@@ -50,7 +50,7 @@ export default async function MembershipSection() {
         {/* RIGHT ILLUSTRATION */}
         <div className="membership-art" style={{ justifyContent: "center" }}>
           <Image
-            src="/images/membership-palace-illustration.png"
+            src="/images/membership-palace-illustration.webp"
             alt="Invest in your Goals — Apna Abhyas Indore"
             width={240}
             height={230}

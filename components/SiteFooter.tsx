@@ -45,7 +45,7 @@ export default async function SiteFooter() {
           <div className="footer-brand">
             <Link href="/" className="footer-logo" aria-label={libraryName}>
               <Image
-                src="/images/Apna Abhyas Indore EdTech Logo.png"
+                src="/images/Apna Abhyas Indore EdTech Logo.webp"
                 alt={libraryName}
                 width={200}
                 height={64}

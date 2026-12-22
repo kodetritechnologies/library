@@ -69,7 +69,7 @@ export default async function AboutSection() {
 
           <div className="about-illustration">
             <Image
-              src="/images/about-illustration-clean.jpg"
+              src="/images/about-illustration-clean.webp"
               alt="Student studying at Apna Abhyas Indore"
               fill
               sizes="(max-width: 768px) 100vw, 40vw"

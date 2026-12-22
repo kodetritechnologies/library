@@ -1,8 +1,8 @@
 .seats-page {
-  background: #f5f7fb;
+  background: var(--brand-cream, #fff0df);
   min-height: 100vh;
   padding-bottom: 64px;
-  color: #1f2937;
+  color: var(--brand-ink, #38201d);
 }
 
 .seats-hero {
@@ -11,8 +11,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   min-height: 270px;
   max-height: 300px;
-  background: #fffaf2;
-  border-bottom: 1px solid #ead9be;
+  background: var(--brand-cream-surface, #fffaf2);
+  border-bottom: 1px solid var(--brand-border, #ead9be);
   overflow: hidden;
 }
 
@@ -30,56 +30,56 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #b45309;
+  color: #a34c20;
   margin-bottom: 8px;
 }
 
 .seats-hero-content h1 {
   margin: 0;
-  font-size: clamp(1.85rem, 3.4vw, 2.55rem);
-  line-height: 1.08;
-  font-weight: 800;
-  color: #5a0b0d;
-  letter-spacing: -0.02em;
+  font-family: var(--font-kalam), cursive;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--brand-maroon, #85182a);
 }
 
 .seats-hero-content h1 span {
-  color: #c6922c;
+  color: var(--brand-gold-dark, #e8a414);
 }
 
 .seats-underline {
-  width: 68px;
-  height: 3px;
+  width: 84px;
+  height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #5a0b0d 0%, #c6922c 100%);
-  margin: 12px 0;
+  background: linear-gradient(90deg, var(--brand-maroon, #85182a) 0%, var(--brand-gold, #f4b51b) 100%);
+  margin: 10px 0 14px;
 }
 
 .seats-hero-content p {
   margin: 0 0 16px;
   max-width: 460px;
   font-size: 0.94rem;
-  line-height: 1.5;
-  color: #5b463a;
+  line-height: 1.55;
+  color: var(--brand-ink-soft, #59463a);
 }
 
 .seats-primary-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #5a0b0d;
-  color: #fffaf2;
+  background: var(--brand-maroon, #85182a);
+  color: var(--brand-cream-surface, #fffaf2);
   padding: 10px 22px;
   border-radius: 999px;
   font-weight: 700;
   font-size: 0.88rem;
   text-decoration: none;
-  box-shadow: 0 6px 16px rgba(90, 11, 13, 0.2);
+  box-shadow: 0 6px 16px rgba(133, 24, 42, 0.22);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .seats-primary-btn:hover {
-  background: #731114;
+  background: var(--brand-maroon-dark, #650f1c);
   transform: translateY(-1px);
 }
 
@@ -90,11 +90,11 @@
   gap: 6px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #5a0b0d;
+  color: var(--brand-maroon, #85182a);
 }
 
 .seats-hero-note svg {
-  color: #c6922c;
+  color: var(--brand-gold-dark, #e8a414);
 }
 
 .seats-hero-image {

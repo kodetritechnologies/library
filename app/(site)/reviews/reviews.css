@@ -31,11 +31,10 @@
 .reviews-hero-content h1 {
   margin: 12px 0;
 
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: clamp(40px, 5vw, 58px);
   line-height: 1.2;
   color: #30221E;
-  transform: rotate(-2deg);
 }
 
 .reviews-hero-content h1 span {
@@ -50,7 +49,6 @@
 
   background: #E8A414;
   border-radius: 50%;
-  transform: rotate(-3deg);
 }
 
 .reviews-underline.center {
@@ -124,7 +122,6 @@
   overflow: hidden;
 
   box-shadow: 0 10px 25px rgba(120, 50, 20, 0.13);
-  transform: rotate(1deg);
 }
 
 .reviews-hero-image > img {
@@ -228,7 +225,7 @@
   margin: 8px 0;
 
   color: #85182A;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: clamp(38px, 5vw, 52px);
 }
 
@@ -342,7 +339,7 @@
   border-radius: 50%;
 
   color: white;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 20px;
 }
 
@@ -389,7 +386,7 @@
   margin: 12px 0;
 
   color: #85182A;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: clamp(36px, 4vw, 48px);
   line-height: 1.25;
 }
@@ -427,7 +424,7 @@
   margin: 0 0 5px;
 
   color: #85182A;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 29px;
 }
 
@@ -553,7 +550,7 @@
 
 .review-success h3 {
   margin: 15px 0 5px;
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 32px;
 }
 
@@ -606,7 +603,7 @@
   margin: 0 0 6px;
   color: white;
 
-  font-family: "Kalam", cursive;
+  font-family: var(--font-kalam), cursive;
   font-size: 27px;
 }
 

@@ -43,7 +43,7 @@ interface PlanOption {
   billingPeriod?: string;
 }
 
-// Pixel-measured exact centers of all 40 double-sided oak cubicles in /images/seats-floorplan-bg.jpg (1344x756)
+// Pixel-measured exact centers of all 40 double-sided oak cubicles in /images/seats-floorplan-bg.webp (1344x756)
 const LEFT_X = [16.4, 23.01, 29.62, 36.22, 42.83];
 const RIGHT_X = [57.32, 63.93, 70.54, 77.14, 83.75];
 const DESK_SLOTS: Array<{ x: number; y: number }> = [
@@ -201,7 +201,7 @@ export default function PublicSeatsPage() {
 
         <div className="seats-hero-image">
           <Image
-            src="/images/seats-hero.jpg"
+            src="/images/seats-hero.webp"
             alt="Apna Abhyas Indore study cubicles"
             fill
             priority
@@ -311,7 +311,7 @@ export default function PublicSeatsPage() {
             <div className="fp-photo-stage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/seats-floorplan-bg.jpg"
+                src="/images/seats-floorplan-bg.webp"
                 alt="Study hall top-down floorplan"
                 className="fp-photo-img"
               />

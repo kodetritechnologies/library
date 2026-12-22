@@ -85,7 +85,7 @@ export default function SiteHeader() {
         <div className="header-container">
           <Link href="/" className="header-logo">
             <Image
-              src="/images/Apna Abhyas Indore EdTech Logo.png"
+              src="/images/Apna Abhyas Indore EdTech Logo.webp"
               alt="Apna Abhyas Indore"
               width={185}
               height={56}
@@ -138,7 +138,7 @@ export default function SiteHeader() {
                   className="enquire-button header-desktop-cta"
                 >
                   <Image
-                    src="/images/whatsapp.png"
+                    src="/images/whatsapp.webp"
                     alt="WhatsApp"
                     width={20}
                     height={20}
@@ -172,7 +172,7 @@ export default function SiteHeader() {
         {!isHome && (
           <div className="header-palace" aria-hidden="true">
             <Image
-              src="/images/footer-palace-transparent.png"
+              src="/images/footer-palace-transparent.webp"
               alt=""
               fill
               sizes="240px"
@@ -203,7 +203,7 @@ export default function SiteHeader() {
             onClick={() => setMobileMenuOpen(false)}
           >
             <Image
-              src="/images/Apna Abhyas Indore EdTech Logo.png"
+              src="/images/Apna Abhyas Indore EdTech Logo.webp"
               alt="Apna Abhyas Indore"
               width={145}
               height={44}
@@ -257,7 +257,7 @@ export default function SiteHeader() {
               onClick={() => setMobileMenuOpen(false)}
             >
               <Image
-                src="/images/whatsapp.png"
+                src="/images/whatsapp.webp"
                 alt="WhatsApp"
                 width={20}
                 height={20}

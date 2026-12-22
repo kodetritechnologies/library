@@ -139,7 +139,7 @@ export default function Shell({ kind, name, avatar, nav, children }: ShellProps)
               }}
             >
               <Image
-                src="/images/Apna Abhyas Indore EdTech Logo.png"
+                src="/images/Apna Abhyas Indore EdTech Logo.webp"
                 alt="Apna Abhyas Indore"
                 width={180}
                 height={52}
@@ -282,29 +282,14 @@ export default function Shell({ kind, name, avatar, nav, children }: ShellProps)
                 href="/dashboard/profile"
                 title={name || "Profile"}
                 aria-label="Profile"
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: "50%",
-                  overflow: "hidden",
-                  border: "2px solid #e4d6c7",
-                  background: "#5a0b0d",
-                  color: "#fffaf2",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  flexShrink: 0,
-                }}
+                className="d-avatar-btn"
               >
                 {avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={avatar}
                     alt={name || "Profile"}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    className="d-avatar-img"
                   />
                 ) : (
                   (name || "U")

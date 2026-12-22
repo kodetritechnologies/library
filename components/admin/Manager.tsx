@@ -2114,7 +2114,7 @@ export default function Manager({ kind, name }: ManagerProps) {
                       <label className="stg-label">Image Path / URL *</label>
                       <input
                         className={`stg-input ${formTouched.image && formErrors.image ? "is-error" : ""}`}
-                        placeholder="/images/gallery/study-hall.jpg"
+                        placeholder="/images/gallery/study-hall.webp"
                         value={form.image || ""}
                         onChange={(e) => {
                           const next: Record<string, string> = { ...form, image: e.target.value };

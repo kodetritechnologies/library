@@ -26,7 +26,7 @@ const fallbackTestimonials: ReviewItem[] = [
     message:
       "Apna Abhyas Indore offers a remarkably peaceful environment. One of the best study spaces in Indore!",
     rating: 5,
-    image: "/images/user.jpg",
+    image: "/images/user.webp",
   },
 ];
 
@@ -73,7 +73,7 @@ export default function TestimonialsCTASection() {
                 <div className="testimonial-slide">
                   <div className="testimonial-avatar">
                     <Image
-                      src={testimonial.image || "/images/user.jpg"}
+                      src={testimonial.image || "/images/user.webp"}
                       alt={testimonial.name}
                       fill
                       sizes="90px"

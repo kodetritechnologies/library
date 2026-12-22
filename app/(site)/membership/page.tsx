@@ -102,7 +102,7 @@ export default async function Page() {
           </div>
 
           <Image
-            src="/images/facilities/facilities-hero.jpg"
+            src="/images/facilities/facilities-hero.webp"
             alt="Students studying in Apna Abhyas Indore"
             fill
             priority
@@ -185,7 +185,7 @@ export default async function Page() {
         <div className="membership-comparison-grid">
           <div className="membership-comparison-image">
             <Image
-              src="/images/facilities/facility-reading-room.jpg"
+              src="/images/facilities/facility-reading-room.webp"
               alt="Apna Abhyas Indore reading room"
               fill
               sizes="(max-width: 950px) 100vw, 42vw"

@@ -92,111 +92,26 @@ export default async function DashboardOverviewPage() {
   }
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div className="d-overview-stack">
       {/* Top Action Bar */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          padding: "12px 16px",
-          background: "#ffffff",
-          border: "1px solid #eadfcd",
-          borderRadius: 12,
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: "1.18rem",
-            fontWeight: 800,
-            color: "#5a0b0d",
-          }}
-        >
-          {customer.name}
-        </h1>
+      <div className="d-action-bar">
+        <h1 className="d-action-bar-title">{customer.name}</h1>
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+        <div className="d-action-group">
           <StudentQrAttendance />
-          <Link
-            href="/dashboard/bookings"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "7px 13px",
-              borderRadius: 8,
-              background: "#5a0b0d",
-              border: "1px solid #5a0b0d",
-              color: "#ffffff",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <Link href="/dashboard/bookings" className="d-action-btn d-action-btn--primary">
             <FaCalendarCheck size={12} />
             Bookings
           </Link>
-          <Link
-            href="/dashboard/lockers"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "7px 12px",
-              borderRadius: 8,
-              background: "#faf7f2",
-              border: "1px solid #e4d6c4",
-              color: "#3d2c22",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <Link href="/dashboard/lockers" className="d-action-btn">
             <FaLock size={11} color="#8a5a10" />
             Lockers
           </Link>
-          <Link
-            href="/dashboard/profile"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "7px 12px",
-              borderRadius: 8,
-              background: "#faf7f2",
-              border: "1px solid #e4d6c4",
-              color: "#3d2c22",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <FaUserEdit size={12} color="#5a0b0d" />
+          <Link href="/dashboard/profile" className="d-action-btn">
+            <FaUserEdit size={12} color="var(--brand-maroon-deep, #5a0b0d)" />
             Profile
           </Link>
-          <Link
-            href="/dashboard/support"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "7px 12px",
-              borderRadius: 8,
-              background: "#faf7f2",
-              border: "1px solid #e4d6c4",
-              color: "#3d2c22",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <Link href="/dashboard/support" className="d-action-btn">
             <FaHeadset size={12} color="#15803d" />
             Support
           </Link>
@@ -205,13 +120,7 @@ export default async function DashboardOverviewPage() {
       </div>
 
       {/* KPI Row */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
-          gap: 12,
-        }}
-      >
+      <div className="d-kpi-row">
         <Link href="/dashboard/bookings" className="sr-kpi" style={{ textDecoration: "none", padding: "15px 18px" }}>
           <div className="sr-kpi-top">
             <span className="sr-kpi-label">Bookings</span>
