@@ -4,17 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import { X, Mail, Phone, ArrowRight } from "lucide-react";
 import OtpInput from "./OtpInput";
+import type { AuthUser } from "./AuthProvider";
 import { isValidEmail } from "@/lib/settings-validation";
 import "../public/assets/authModal.css";
 
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  avatar?: string;
-  role?: string;
-}
+export type { AuthUser };
 
 interface AuthModalProps {
   isOpen: boolean;

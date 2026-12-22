@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdminSearchPalette from "./admin/AdminSearchPalette";
+import { useAuth } from "./AuthProvider";
 import {
   FaBars,
   FaBuilding,
@@ -85,6 +86,7 @@ function getNavIcon(href: string) {
 export default function Shell({ kind, name, avatar, nav, children }: ShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { setUser } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -107,6 +109,9 @@ export default function Shell({ kind, name, avatar, nav, children }: ShellProps)
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type: kind }),
     });
+    if (kind === "customer") {
+      setUser(null);
+    }
     router.push(kind === "admin" ? "/admin/login" : "/");
     router.refresh();
   };

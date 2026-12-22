@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import "./reviews.css";
+import { useAuth } from "@/components/AuthProvider";
 import { notifyError, notifySuccess } from "@/lib/helpers/toast";
 import {
   isValidEmail,
@@ -50,11 +51,7 @@ export default function Page() {
   const [rating, setRating] = useState(5);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [loggedUser, setLoggedUser] = useState<{
-    name: string;
-    email: string;
-    avatar?: string;
-  } | null>(null);
+  const { user: loggedUser } = useAuth();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -88,25 +85,16 @@ export default function Page() {
   const errFor = (k: string) => (touched[k] && formErrors[k] ? formErrors[k] : "");
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        if (active && data?.user) {
-          setLoggedUser({
-            name: data.user.name || "",
-            email: data.user.email || "",
-            avatar: data.user.avatar || "",
-          });
-          setFormData((prev) => ({
-            ...prev,
-            name: data.user.name || prev.name,
-            email: data.user.email || prev.email,
-          }));
-        }
-      })
-      .catch(() => {});
+    if (!loggedUser) return;
+    setFormData((prev) => ({
+      ...prev,
+      name: loggedUser.name || prev.name,
+      email: loggedUser.email || prev.email,
+    }));
+  }, [loggedUser]);
 
+  useEffect(() => {
+    let active = true;
     fetch("/api/categories?type=review&active=true", { cache: "no-store" })
       .then((res) => res.json())
       .then((json) => {

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FaCamera, FaSave, FaTrash } from "react-icons/fa";
+import { useAuth } from "@/components/AuthProvider";
 import { notifyError, notifySuccess } from "@/lib/helpers/toast";
 
 export default function DashboardProfilePage() {
+  const { user, setUser, refreshUser } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -19,23 +21,17 @@ export default function DashboardProfilePage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.user) {
-          setName(d.user.name || "");
-          setEmail(d.user.email || "");
-          setPhone(d.user.phone || "");
-          setAvatar(d.user.avatar || "");
-          setExamTarget(d.user.examTarget || "");
-          setIdType(d.user.idType || "");
-          setIdNumber(d.user.idNumber || "");
-          setAddress(d.user.address || "");
-          setEmergencyContact(d.user.emergencyContact || "");
-        }
-      })
-      .catch(() => {});
-  }, []);
+    if (!user) return;
+    setName(user.name || "");
+    setEmail(user.email || "");
+    setPhone(user.phone || "");
+    setAvatar(user.avatar || "");
+    setExamTarget(user.examTarget || "");
+    setIdType(user.idType || "");
+    setIdNumber(user.idNumber || "");
+    setAddress(user.address || "");
+    setEmergencyContact(user.emergencyContact || "");
+  }, [user]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -66,7 +62,9 @@ export default function DashboardProfilePage() {
         return;
       }
 
-      setAvatar(saveJson?.data?.avatar || uploadJson.url);
+      const nextAvatar = saveJson?.data?.avatar || uploadJson.url;
+      setAvatar(nextAvatar);
+      if (user) setUser({ ...user, avatar: nextAvatar });
       notifySuccess("Profile photo updated!");
     } catch {
       notifyError("Network error while uploading photo.");
@@ -85,6 +83,7 @@ export default function DashboardProfilePage() {
       });
       if (res.ok) {
         setAvatar("");
+        if (user) setUser({ ...user, avatar: "" });
         notifySuccess("Profile photo removed.");
       } else {
         notifyError("Failed to remove photo.");
@@ -116,6 +115,7 @@ export default function DashboardProfilePage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        await refreshUser();
         notifySuccess("Profile updated!");
       } else {
         notifyError(data.message || "Failed to update profile.");

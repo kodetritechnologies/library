@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import AuthModal, { type AuthUser } from "./AuthModal";
+import AuthModal from "./AuthModal";
+import { useAuth } from "./AuthProvider";
 import ProfileDropdown from "./ProfileDropdown";
 import StudentQrAttendance from "./dashboard/StudentQrAttendance";
 import { UserRound, Menu, X } from "lucide-react";
@@ -23,8 +24,15 @@ const navLinks = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const {
+    user,
+    loading: authLoading,
+    setUser,
+    logout,
+    authModalOpen,
+    openAuthModal,
+    closeAuthModal,
+  } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [attendanceOpenSignal, setAttendanceOpenSignal] = useState(0);
   const [whatsappNumber, setWhatsappNumber] = useState("917311234567");
@@ -57,34 +65,18 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        if (active && data?.user) {
-          setUser(data.user);
-        } else if (
-          active &&
-          typeof window !== "undefined" &&
-          new URLSearchParams(window.location.search).get("auth") === "login"
-        ) {
-          setAuthModalOpen(true);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (
+      !authLoading &&
+      !user &&
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("auth") === "login"
+    ) {
+      openAuthModal();
+    }
+  }, [authLoading, user, openAuthModal]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "customer" }),
-    }).catch(() => {});
-    setUser(null);
+    await logout();
   };
 
   return (
@@ -119,7 +111,7 @@ export default function SiteHeader() {
               <ProfileDropdown
                 userName={user.name}
                 userEmail={user.email}
-                avatar={(user as AuthUser & { avatar?: string }).avatar}
+                avatar={user.avatar}
                 onAttendance={() => setAttendanceOpenSignal((n) => n + 1)}
                 onLogout={handleLogout}
               />
@@ -130,7 +122,7 @@ export default function SiteHeader() {
                 <button
                   type="button"
                   className="auth-header-button"
-                  onClick={() => setAuthModalOpen(true)}
+                  onClick={openAuthModal}
                   aria-label="Sign In / Sign Up"
                 >
                   <UserRound size={18} />
@@ -248,7 +240,7 @@ export default function SiteHeader() {
               className="mobile-drawer-auth-btn mobile-drawer-btn"
               onClick={() => {
                 setMobileMenuOpen(false);
-                setAuthModalOpen(true);
+                openAuthModal();
               }}
             >
               <UserRound size={18} />
@@ -288,10 +280,10 @@ export default function SiteHeader() {
 
       <AuthModal
         isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
+        onClose={closeAuthModal}
         onLogin={(loggedInUser) => {
           setUser(loggedInUser);
-          setAuthModalOpen(false);
+          closeAuthModal();
         }}
       />
 
