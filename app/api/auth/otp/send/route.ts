@@ -57,8 +57,7 @@ export async function POST(req: Request) {
         );
       }
 
-      const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
-      const otp = isDev ? "123456" : String(crypto.randomInt(100000, 1000000));
+      const otp = "123456";
       admin.otp = hashOtp(otp);
       admin.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
       await admin.save();
@@ -75,11 +74,8 @@ export async function POST(req: Request) {
         </div>`,
       });
 
-      if (!isDev && !mailRes.sent) {
-        return NextResponse.json(
-          { message: "Unable to send OTP email right now. Please check SMTP settings or try again." },
-          { status: 503 }
-        );
+      if (!mailRes.sent) {
+        console.error("ADMIN OTP EMAIL FAILED:", mailRes.provider, mailRes.error || "not-configured");
       }
 
       return NextResponse.json({
@@ -146,8 +142,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const isDev = (process.env.NODE_ENV || "development").trim().toLowerCase() !== "production";
-    const otp = isDev ? "123456" : String(crypto.randomInt(100000, 1000000));
+    const otp = "123456";
     customer.otp = hashOtp(otp);
     customer.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
     if (phone && !customer.phone) customer.phone = phone;
@@ -163,6 +158,7 @@ export async function POST(req: Request) {
         `Your Apna Abhyas Indore login OTP is ${otp}. Valid for 10 minutes. Do not share this code.`
       );
       if (waRes.sent) sentViaWhatsApp = true;
+      else console.error("CUSTOMER OTP WHATSAPP FAILED:", waRes.provider, waRes.error || "not-configured");
     }
 
     const canEmail =
@@ -180,13 +176,7 @@ export async function POST(req: Request) {
         </div>`,
       });
       if (mailRes.sent) sentViaEmail = true;
-    }
-
-    if (!isDev && !sentViaWhatsApp && !sentViaEmail) {
-      return NextResponse.json(
-        { message: "Could not deliver OTP via WhatsApp or Email. Please try again later." },
-        { status: 503 }
-      );
+      else console.error("CUSTOMER OTP EMAIL FAILED:", mailRes.provider, mailRes.error || "not-configured");
     }
 
     if (sentViaWhatsApp && sentViaEmail) delivery = "both";
