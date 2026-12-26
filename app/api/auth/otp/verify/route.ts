@@ -35,15 +35,33 @@ export async function POST(req: Request) {
         );
       }
 
+      const idRl = checkRateLimit(`otp-verify:admin:${email}`, 8, 60_000);
+      if (!idRl.allowed) {
+        return NextResponse.json(
+          { message: "Too many verification attempts. Please wait a minute." },
+          { status: 429 }
+        );
+      }
+
       const admin = await Admin.findOne({ email, deletedAt: null });
-      if (
-        !admin ||
-        admin.isActive === false ||
-        !admin.otp ||
-        !verifyOtpHash(admin.otp, otp) ||
-        !admin.otpExpiresAt ||
-        admin.otpExpiresAt.getTime() < Date.now()
-      ) {
+      const isExpired =
+        !admin?.otpExpiresAt || admin.otpExpiresAt.getTime() < Date.now();
+      if (!admin || admin.isActive === false || !admin.otp || isExpired) {
+        return NextResponse.json(
+          { message: "Invalid or expired OTP. Please try again." },
+          { status: 400 }
+        );
+      }
+
+      if (!verifyOtpHash(admin.otp, otp)) {
+        const nextAttempts = (admin.otpAttempts || 0) + 1;
+        admin.otpAttempts = nextAttempts;
+        if (nextAttempts >= 5) {
+          admin.otp = undefined;
+          admin.otpExpiresAt = undefined;
+          admin.otpAttempts = 0;
+        }
+        await admin.save();
         return NextResponse.json(
           { message: "Invalid or expired OTP. Please try again." },
           { status: 400 }
@@ -52,6 +70,7 @@ export async function POST(req: Request) {
 
       admin.otp = undefined;
       admin.otpExpiresAt = undefined;
+      admin.otpAttempts = 0;
       await admin.save();
 
       const resolvedRole = admin.role === "staff" ? "staff" : "admin";
@@ -72,10 +91,10 @@ export async function POST(req: Request) {
         },
       });
 
-      const isHttps = req.headers.get("x-forwarded-proto") === "https";
+      const isProd = process.env.NODE_ENV === "production";
       res.cookies.set(ADMIN_COOKIE, token, {
         httpOnly: true,
-        secure: isHttps,
+        secure: isProd,
         sameSite: "lax",
         path: "/",
         maxAge: 60 * 60 * 24 * 7,
@@ -91,17 +110,45 @@ export async function POST(req: Request) {
       );
     }
 
+    const idRl = checkRateLimit(
+      `otp-verify:customer:${phone || email}`,
+      8,
+      60_000
+    );
+    if (!idRl.allowed) {
+      return NextResponse.json(
+        { message: "Too many verification attempts. Please wait a minute." },
+        { status: 429 }
+      );
+    }
+
     const customer = phone
       ? await Customer.findOne({ phone, deletedAt: null })
       : await Customer.findOne({ email, deletedAt: null });
 
+    const isCustomerOtpExpired =
+      !customer?.otpExpiresAt || customer.otpExpiresAt.getTime() < Date.now();
     if (
       !customer ||
+      customer.isActive === false ||
       !customer.otp ||
-      !verifyOtpHash(customer.otp, otp) ||
-      !customer.otpExpiresAt ||
-      customer.otpExpiresAt.getTime() < Date.now()
+      isCustomerOtpExpired
     ) {
+      return NextResponse.json(
+        { message: "Invalid or expired OTP. Please try again." },
+        { status: 400 }
+      );
+    }
+
+    if (!verifyOtpHash(customer.otp, otp)) {
+      const nextAttempts = (customer.otpAttempts || 0) + 1;
+      customer.otpAttempts = nextAttempts;
+      if (nextAttempts >= 5) {
+        customer.otp = undefined;
+        customer.otpExpiresAt = undefined;
+        customer.otpAttempts = 0;
+      }
+      await customer.save();
       return NextResponse.json(
         { message: "Invalid or expired OTP. Please try again." },
         { status: 400 }
@@ -110,6 +157,7 @@ export async function POST(req: Request) {
 
     customer.otp = undefined;
     customer.otpExpiresAt = undefined;
+    customer.otpAttempts = 0;
     await customer.save();
 
     const token = generateToken({
@@ -130,10 +178,10 @@ export async function POST(req: Request) {
       },
     });
 
-    const isHttps = req.headers.get("x-forwarded-proto") === "https";
+    const isProd = process.env.NODE_ENV === "production";
     res.cookies.set(CUSTOMER_COOKIE, token, {
       httpOnly: true,
-      secure: isHttps,
+      secure: isProd,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,

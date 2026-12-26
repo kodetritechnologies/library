@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db/dbConnect";
 import Booking from "@/lib/db/models/Booking";
@@ -6,11 +7,18 @@ import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { sendEmail } from "@/lib/email";
 import { computeEndDate, getTodayIso } from "@/lib/booking-utils";
 
+function isValidBearerToken(authHeader: string, secret: string): boolean {
+  if (!secret || !authHeader) return false;
+  const expected = Buffer.from(`Bearer ${secret}`, "utf8");
+  const received = Buffer.from(authHeader, "utf8");
+  if (expected.length !== received.length) return false;
+  return crypto.timingSafeEqual(expected, received);
+}
+
 export async function POST(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET || "";
   const authHeader = req.headers.get("authorization") || "";
-  const hasValidCron =
-    Boolean(cronSecret) && authHeader === `Bearer ${cronSecret}`;
+  const hasValidCron = isValidBearerToken(authHeader, cronSecret);
   const admin = hasValidCron ? null : await getAdminSession();
 
   if (!hasValidCron && !admin) {

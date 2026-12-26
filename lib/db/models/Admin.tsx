@@ -11,6 +11,7 @@ export interface IAdmin {
   isActive?: boolean;
   otp?: string;
   otpExpiresAt?: Date;
+  otpAttempts?: number;
   deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -49,6 +50,7 @@ const AdminSchema = new Schema<IAdmin>(
     },
     otp: { type: String },
     otpExpiresAt: { type: Date },
+    otpAttempts: { type: Number, default: 0 },
     deletedAt: { type: Date, default: null },
   },
   { timestamps: true }
@@ -61,7 +63,8 @@ if (
   existingAdminModel &&
   (!existingAdminModel.schema.path("isActive") ||
     !existingAdminModel.schema.path("otp") ||
-    !existingAdminModel.schema.path("otpExpiresAt"))
+    !existingAdminModel.schema.path("otpExpiresAt") ||
+    !existingAdminModel.schema.path("otpAttempts"))
 ) {
   delete mongoose.models.Admin;
 }

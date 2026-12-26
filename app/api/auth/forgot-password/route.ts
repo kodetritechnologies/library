@@ -36,6 +36,7 @@ export async function POST(req: Request) {
     const otp = String(crypto.randomInt(100000, 1000000));
     customer.otp = hashOtp(otp);
     customer.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    customer.otpAttempts = 0;
     await customer.save();
 
     if (customer.phone) {
@@ -53,10 +54,12 @@ export async function POST(req: Request) {
       });
     }
 
-    const isDev = process.env.NODE_ENV !== "production";
+    const allowDevOtp =
+      process.env.NODE_ENV !== "production" &&
+      process.env.ALLOW_DEV_OTP_RESPONSE === "true";
     return NextResponse.json({
-      message: "OTP generated successfully. Valid for 10 minutes.",
-      ...(isDev ? { devOtp: otp } : {}),
+      message: "If this email exists, an OTP has been generated.",
+      ...(allowDevOtp ? { devOtp: otp } : {}),
     });
   } catch (error) {
     console.error("FORGOT PASSWORD ERROR:", error);

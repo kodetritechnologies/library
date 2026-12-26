@@ -113,6 +113,11 @@ const PaymentSchema = new Schema<IPayment>(
   { timestamps: true }
 );
 
+PaymentSchema.index(
+  { transactionRef: 1 },
+  { unique: true, sparse: true }
+);
+
 PaymentSchema.plugin(mongoosePaginate);
 
 const Payment: AppModel<IPayment> =

@@ -57,7 +57,7 @@ export async function PATCH(req: Request) {
     const updated = await Customer.findByIdAndUpdate(
       customer.id,
       { $set: update },
-      { new: true, strict: false }
+      { new: true }
     ).select("name email phone avatar examTarget idType idNumber address emergencyContact isActive");
 
     if (!updated) {

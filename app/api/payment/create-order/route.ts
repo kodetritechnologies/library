@@ -48,7 +48,18 @@ export async function POST(req: NextRequest) {
 
       const shift = String(body.shift || "Morning (6 AM - 12 PM)").trim();
       const startDate = String(body.startDate || getTodayIso()).trim();
-      const durationDays = Math.max(1, Number(body.durationDays) || 30);
+      const billing = String(plan.billingPeriod || "Monthly").toLowerCase();
+      const durationDays = billing.includes("day") || billing.includes("daily")
+        ? 1
+        : billing.includes("week")
+          ? 7
+          : billing.includes("quarter")
+            ? 90
+            : billing.includes("half")
+              ? 180
+              : billing.includes("year") || billing.includes("annual")
+                ? 365
+                : 30;
       const endDate = computeEndDate(startDate, durationDays);
       const seatNumber = body.seatNumber
         ? String(body.seatNumber).trim().toUpperCase()

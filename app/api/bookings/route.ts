@@ -95,12 +95,20 @@ export async function POST(req: Request) {
     await dbConnect();
     const admin = await getAdminSession();
     const customer = admin ? null : await getCustomerSession();
+    if (!admin && !customer) {
+      return NextResponse.json(
+        { message: "Please sign in to submit a booking request." },
+        { status: 401 }
+      );
+    }
     const body = await req.json();
 
-    const customerName = String(body.customerName || customer?.name || "").trim();
-    const customerEmail = String(body.customerEmail || customer?.email || "")
-      .trim()
-      .toLowerCase();
+    const customerName = admin
+      ? String(body.customerName || "").trim()
+      : String(customer?.name || body.customerName || "").trim();
+    const customerEmail = admin
+      ? String(body.customerEmail || "").trim().toLowerCase()
+      : String(customer?.email || "").trim().toLowerCase();
     const customerPhone = String(body.customerPhone || "").trim();
     const planId = body.planId ? String(body.planId) : undefined;
     let planName = String(body.planName || "").trim();

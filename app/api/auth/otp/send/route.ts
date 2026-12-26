@@ -51,15 +51,18 @@ export async function POST(req: Request) {
         admin = await Admin.findOne({ email: emailInput, deletedAt: null });
       }
       if (!admin || admin.isActive === false) {
-        return NextResponse.json(
-          { message: "No active admin or staff account found for this email." },
-          { status: 404 }
-        );
+        return NextResponse.json({
+          message: "If an active account matches this email, an OTP has been sent.",
+          identifier: emailInput,
+          otpLength: 6,
+        });
       }
 
+      // Demo mode: static OTP requested by project owner for both dev and production
       const otp = "123456";
       admin.otp = hashOtp(otp);
       admin.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      admin.otpAttempts = 0;
       await admin.save();
 
       const mailRes = await sendEmail({
@@ -142,9 +145,11 @@ export async function POST(req: Request) {
       );
     }
 
+    // Demo mode: static OTP requested by project owner for both dev and production
     const otp = "123456";
     customer.otp = hashOtp(otp);
     customer.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    customer.otpAttempts = 0;
     if (phone && !customer.phone) customer.phone = phone;
     await customer.save();
 

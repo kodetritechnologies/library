@@ -32,14 +32,23 @@ export async function POST(req: NextRequest) {
     const settings = await PaymentConfig.findOne({ provider: "razorpay" }).lean();
     const isLive = resolvePaymentMode(settings?.mode) === "live";
 
-    const booking = dbBookingId
-      ? await Booking.findById(dbBookingId)
+    const booking = isDemo
+      ? dbBookingId
+        ? await Booking.findById(dbBookingId)
+        : null
       : await Booking.findOne({ razorpayOrderId: razorpay_order_id });
 
     if (!booking) {
       return NextResponse.json(
-        { success: false, error: "Booking not found" },
+        { success: false, error: "Booking not found for this payment order" },
         { status: 404 }
+      );
+    }
+
+    if (!isDemo && dbBookingId && String(booking._id) !== String(dbBookingId)) {
+      return NextResponse.json(
+        { success: false, error: "Order does not match the specified booking" },
+        { status: 400 }
       );
     }
 
@@ -149,48 +158,55 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const paidNow = Math.max(
-      0,
-      booking.planPrice - (booking.discount || 0) - (booking.amountPaid || 0)
+    const totalPayable = Math.max(0, booking.planPrice - (booking.discount || 0));
+    const paidNow = Math.max(0, totalPayable - (booking.amountPaid || 0));
+
+    // Atomically transition booking to paid so concurrent verify/webhook calls do not double-count
+    const transitioned = await Booking.findOneAndUpdate(
+      { _id: booking._id, paymentStatus: { $ne: "paid" } },
+      {
+        $set: {
+          status: "confirmed",
+          paymentStatus: "paid",
+          paymentMode: "Online",
+          amountPaid: totalPayable,
+          razorpayPaymentId: razorpay_payment_id,
+        },
+      },
+      { new: true }
     );
-    booking.status = "confirmed";
-    booking.paymentStatus = "paid";
-    booking.paymentMode = "Online";
-    booking.amountPaid = booking.planPrice - (booking.discount || 0);
-    booking.razorpayPaymentId = razorpay_payment_id;
-    await booking.save();
 
-    const existingPayment = await Payment.findOne({
-      transactionRef: razorpay_payment_id,
-    }).lean();
+    const effectiveBooking = transitioned || booking;
 
-    if (paidNow > 0 && !existingPayment) {
-      await Payment.create({
-        receiptNumber: makeReceiptNumber(),
-        bookingId: String(booking._id),
-        customerId: booking.customerId,
-        customerName: booking.customerName,
-        customerEmail: booking.customerEmail,
-        customerPhone: booking.customerPhone,
-        planName: booking.planName,
-        seatNumber: booking.seatNumber,
-        amount: paidNow,
-        discount: booking.discount || 0,
-        securityDeposit: booking.securityDeposit || 0,
-        paymentMode: "Online",
-        transactionRef: razorpay_payment_id,
-        status: "paid",
-        paidAt: getTodayIso(),
-        notes: `Razorpay online payment (${razorpay_order_id})`,
-        collectedBy: "Razorpay",
-      });
+    if (paidNow > 0 && transitioned) {
+      try {
+        await Payment.create({
+          receiptNumber: makeReceiptNumber(),
+          bookingId: String(booking._id),
+          customerId: booking.customerId,
+          customerName: booking.customerName,
+          customerEmail: booking.customerEmail,
+          customerPhone: booking.customerPhone,
+          planName: booking.planName,
+          seatNumber: booking.seatNumber,
+          amount: paidNow,
+          discount: booking.discount || 0,
+          securityDeposit: booking.securityDeposit || 0,
+          paymentMode: "Online",
+          transactionRef: razorpay_payment_id,
+          status: "paid",
+          paidAt: getTodayIso(),
+          notes: `Razorpay online payment (${razorpay_order_id})`,
+          collectedBy: "Razorpay",
+        });
+      } catch (err: unknown) {
+        const dup = (err as { code?: number })?.code === 11000;
+        if (!dup) throw err;
+      }
 
-      const usedCoupon =
-        booking.couponCode ||
-        String(booking.notes || "").match(/Coupon:\s*([A-Z0-9_-]+)/i)?.[1];
-      if (usedCoupon) {
+      if (booking.couponCode) {
         await Coupon.updateOne(
-          { code: usedCoupon.toUpperCase() },
+          { code: booking.couponCode.toUpperCase() },
           { $inc: { usedCount: 1 } }
         );
       }
@@ -199,7 +215,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: "Payment verified! Your seat is confirmed.",
-      booking,
+      booking: effectiveBooking,
     });
   } catch (error: unknown) {
     console.error("RAZORPAY VERIFY ERROR:", error);

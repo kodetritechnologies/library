@@ -18,6 +18,7 @@ export interface ICustomer {
   isActive: boolean;
   otp?: string;
   otpExpiresAt?: Date;
+  otpAttempts?: number;
   deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -92,6 +93,7 @@ const CustomerSchema = new Schema<ICustomer>(
     },
     otp: { type: String },
     otpExpiresAt: { type: Date },
+    otpAttempts: { type: Number, default: 0 },
     deletedAt: { type: Date, default: null },
   },
   { timestamps: true }
@@ -100,7 +102,11 @@ const CustomerSchema = new Schema<ICustomer>(
 CustomerSchema.plugin(mongoosePaginate);
 
 // Clear stale cached model in dev HMR if schema fields (like avatar) were added
-if (mongoose.models.Customer && !mongoose.models.Customer.schema.path("avatar")) {
+if (
+  mongoose.models.Customer &&
+  (!mongoose.models.Customer.schema.path("avatar") ||
+    !mongoose.models.Customer.schema.path("otpAttempts"))
+) {
   delete mongoose.models.Customer;
 }
 

@@ -4,17 +4,16 @@ import { jwtVerify } from "jose";
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (secret && secret.trim().length > 0) {
-    return secret;
+    return secret.trim();
   }
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("JWT_SECRET environment variable is required in production");
-  }
-  return "apna_abhyas_indore_local_dev_only_secret";
+  throw new Error("JWT_SECRET environment variable is required");
 }
 
 async function verifyJwt(token: string) {
   const secret = new TextEncoder().encode(getJwtSecret());
-  const { payload } = await jwtVerify(token, secret);
+  const { payload } = await jwtVerify(token, secret, {
+    algorithms: ["HS256"],
+  });
   return payload as { role?: string };
 }
 

@@ -74,10 +74,10 @@ export async function POST(req: Request) {
       { status: 201 }
     );
 
-    const isHttps = req.headers.get("x-forwarded-proto") === "https";
+    const isProd = process.env.NODE_ENV === "production";
     res.cookies.set(CUSTOMER_COOKIE, token, {
       httpOnly: true,
-      secure: isHttps,
+      secure: isProd,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,

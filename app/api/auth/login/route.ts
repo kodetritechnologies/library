@@ -6,9 +6,19 @@ import Admin from "@/lib/db/models/Admin";
 import Customer from "@/lib/db/models/Customer";
 import { generateToken } from "@/lib/jwt";
 import { ADMIN_COOKIE, CUSTOMER_COOKIE } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const ipRl = checkRateLimit(`login:${ip}`, 15, 60_000);
+    if (!ipRl.allowed) {
+      return NextResponse.json(
+        { message: "Too many login attempts. Please wait a minute." },
+        { status: 429 }
+      );
+    }
+
     await dbConnect();
 
     const body = await req.json();
@@ -20,6 +30,14 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { message: "Email and password are required" },
         { status: 400 }
+      );
+    }
+
+    const emailRl = checkRateLimit(`login:${type}:${email}`, 8, 60_000);
+    if (!emailRl.allowed) {
+      return NextResponse.json(
+        { message: "Too many login attempts for this account. Please wait a minute." },
+        { status: 429 }
       );
     }
 
@@ -67,10 +85,10 @@ export async function POST(req: Request) {
         },
       });
 
-      const isHttps = req.headers.get("x-forwarded-proto") === "https";
+      const isProd = process.env.NODE_ENV === "production";
       res.cookies.set(ADMIN_COOKIE, token, {
         httpOnly: true,
-        secure: isHttps,
+        secure: isProd,
         sameSite: "lax",
         path: "/",
         maxAge: 60 * 60 * 24 * 7,
@@ -80,7 +98,7 @@ export async function POST(req: Request) {
     }
 
     const customer = await Customer.findOne({ email, deletedAt: null });
-    if (!customer) {
+    if (!customer || customer.isActive === false) {
       return NextResponse.json(
         { message: "Invalid email or password" },
         { status: 401 }
@@ -113,10 +131,10 @@ export async function POST(req: Request) {
       },
     });
 
-    const isHttps = req.headers.get("x-forwarded-proto") === "https";
+    const isProd = process.env.NODE_ENV === "production";
     res.cookies.set(CUSTOMER_COOKIE, token, {
       httpOnly: true,
-      secure: isHttps,
+      secure: isProd,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,

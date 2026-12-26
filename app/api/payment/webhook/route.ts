@@ -5,7 +5,6 @@ import PaymentConfig from "@/lib/db/models/PaymentConfig";
 import Booking from "@/lib/db/models/Booking";
 import Payment from "@/lib/db/models/Payment";
 import Coupon from "@/lib/db/models/Coupon";
-import { resolvePaymentMode } from "@/lib/payment-mode";
 import { getTodayIso } from "@/lib/booking-utils";
 import { makeReceiptNumber } from "@/lib/helpers/receipt-number";
 
@@ -22,11 +21,8 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
     const settings = await PaymentConfig.findOne({ provider: "razorpay" }).lean();
-    const isLive = resolvePaymentMode(settings?.mode) === "live";
     const webhookSecret =
-      settings?.webhookSecret ||
-      process.env.RAZORPAY_WEBHOOK_SECRET ||
-      (isLive ? settings?.liveKeySecret : settings?.testKeySecret);
+      settings?.webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || "";
 
     if (!webhookSecret) {
       return NextResponse.json(
@@ -70,52 +66,53 @@ export async function POST(req: NextRequest) {
     }
 
     if (eventType === "payment.captured" || eventType === "order.paid") {
-      const paidNow = Math.max(
-        0,
-        booking.planPrice - (booking.discount || 0) - (booking.amountPaid || 0)
+      const totalPayable = Math.max(0, booking.planPrice - (booking.discount || 0));
+      const paidNow = Math.max(0, totalPayable - (booking.amountPaid || 0));
+
+      const transitioned = await Booking.findOneAndUpdate(
+        { _id: booking._id, paymentStatus: { $ne: "paid" } },
+        {
+          $set: {
+            status: "confirmed",
+            paymentStatus: "paid",
+            paymentMode: "Online",
+            ...(rzpPaymentId ? { razorpayPaymentId: rzpPaymentId } : {}),
+            amountPaid: Math.max(booking.amountPaid || 0, totalPayable),
+          },
+        },
+        { new: true }
       );
-      booking.status = "confirmed";
-      booking.paymentStatus = "paid";
-      booking.paymentMode = "Online";
-      if (rzpPaymentId) booking.razorpayPaymentId = rzpPaymentId;
-      booking.amountPaid = Math.max(
-        booking.amountPaid || 0,
-        booking.planPrice - (booking.discount || 0)
-      );
-      await booking.save();
 
       const txRef = rzpPaymentId || rzpOrderId;
-      const existingPayment = txRef
-        ? await Payment.findOne({ transactionRef: txRef }).lean()
-        : null;
+      if (transitioned && (paidNow > 0 || transitioned.amountPaid > 0)) {
+        try {
+          await Payment.create({
+            receiptNumber: makeReceiptNumber(),
+            bookingId: String(booking._id),
+            customerId: booking.customerId,
+            customerName: booking.customerName,
+            customerEmail: booking.customerEmail,
+            customerPhone: booking.customerPhone,
+            planName: booking.planName,
+            seatNumber: booking.seatNumber,
+            amount: paidNow > 0 ? paidNow : transitioned.amountPaid,
+            discount: booking.discount || 0,
+            securityDeposit: booking.securityDeposit || 0,
+            paymentMode: "Online",
+            transactionRef: txRef,
+            status: "paid",
+            paidAt: getTodayIso(),
+            notes: `Razorpay webhook (${eventType})`,
+            collectedBy: "Razorpay (Webhook)",
+          });
+        } catch (err: unknown) {
+          const dup = (err as { code?: number })?.code === 11000;
+          if (!dup) throw err;
+        }
 
-      if (!existingPayment && (paidNow > 0 || booking.amountPaid > 0)) {
-        await Payment.create({
-          receiptNumber: makeReceiptNumber(),
-          bookingId: String(booking._id),
-          customerId: booking.customerId,
-          customerName: booking.customerName,
-          customerEmail: booking.customerEmail,
-          customerPhone: booking.customerPhone,
-          planName: booking.planName,
-          seatNumber: booking.seatNumber,
-          amount: paidNow > 0 ? paidNow : booking.amountPaid,
-          discount: booking.discount || 0,
-          securityDeposit: booking.securityDeposit || 0,
-          paymentMode: "Online",
-          transactionRef: txRef,
-          status: "paid",
-          paidAt: getTodayIso(),
-          notes: `Razorpay webhook (${eventType})`,
-          collectedBy: "Razorpay (Webhook)",
-        });
-
-        const usedCoupon =
-          booking.couponCode ||
-          String(booking.notes || "").match(/Coupon:\s*([A-Z0-9_-]+)/i)?.[1];
-        if (usedCoupon) {
+        if (booking.couponCode) {
           await Coupon.updateOne(
-            { code: usedCoupon.toUpperCase() },
+            { code: booking.couponCode.toUpperCase() },
             { $inc: { usedCount: 1 } }
           );
         }
