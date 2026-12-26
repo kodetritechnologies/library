@@ -36,23 +36,25 @@
 
 .seats-hero-content h1 {
   margin: 0;
-  font-family: var(--font-kalam), cursive;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   font-size: clamp(2rem, 3.6vw, 2.75rem);
-  line-height: 1.1;
-  font-weight: 700;
-  color: var(--brand-maroon, #85182a);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--brand-ink, #38201d);
+  overflow-wrap: break-word;
 }
 
 .seats-hero-content h1 span {
-  color: var(--brand-gold-dark, #e8a414);
+  color: var(--brand-maroon, #85182a);
 }
 
 .seats-underline {
-  width: 84px;
-  height: 4px;
+  width: 40px;
+  height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--brand-maroon, #85182a) 0%, var(--brand-gold, #f4b51b) 100%);
-  margin: 10px 0 14px;
+  background: var(--brand-gold-dark, #e8a414);
+  margin: 12px 0 14px;
 }
 
 .seats-hero-content p {
@@ -68,13 +70,12 @@
   align-items: center;
   gap: 8px;
   background: var(--brand-maroon, #85182a);
-  color: var(--brand-cream-surface, #fffaf2);
-  padding: 10px 22px;
-  border-radius: 999px;
+  color: #ffffff;
+  padding: 11px 22px;
+  border-radius: 10px;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   text-decoration: none;
-  box-shadow: 0 6px 16px rgba(133, 24, 42, 0.22);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
@@ -100,7 +101,6 @@
 .seats-hero-image {
   position: relative;
   min-height: 270px;
-  clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
 }
 
 .seats-hero-image img {

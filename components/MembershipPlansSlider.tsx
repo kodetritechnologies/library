@@ -5,14 +5,15 @@ import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperInstance } from "swiper";
 import {
-  FaCalendarAlt,
-  FaChevronLeft,
-  FaChevronRight,
-  FaClock,
-  FaCrown,
-  FaSun,
-} from "react-icons/fa";
-import type { IconType } from "react-icons";
+  ArrowRight,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Crown,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
 import "swiper/css";
 
 export interface MembershipPlanItem {
@@ -24,27 +25,27 @@ export interface MembershipPlanItem {
   isBestValue: boolean;
 }
 
-const PLAN_ICONS: Record<string, IconType> = {
-  Clock: FaClock,
-  Sun: FaSun,
-  CalendarDays: FaCalendarAlt,
-  CalendarAlt: FaCalendarAlt,
-  Crown: FaCrown,
+const PLAN_ICONS: Record<string, LucideIcon> = {
+  Clock,
+  Sun,
+  CalendarDays,
+  CalendarAlt: CalendarDays,
+  Crown,
 };
 
 function PlanCard({ plan }: { plan: MembershipPlanItem }) {
-  const Icon = PLAN_ICONS[plan.icon || "Clock"] || FaClock;
+  const Icon = PLAN_ICONS[plan.icon || "Clock"] || Clock;
 
   return (
-    <div
-      className={`membership-card ${plan.isBestValue ? "featured" : ""}`}
-      style={{ height: "100%" }}
-    >
+    <div className={`membership-card ${plan.isBestValue ? "featured" : ""}`}>
       {plan.isBestValue && <span className="best-value">Best Value</span>}
 
-      <Icon className="membership-icon" />
-
-      <h3>{plan.name}</h3>
+      <div className="membership-card-top">
+        <div className="membership-icon-wrap">
+          <Icon className="membership-icon" size={20} strokeWidth={1.75} />
+        </div>
+        <h3>{plan.name}</h3>
+      </div>
 
       <div className="membership-price">
         <strong>₹{plan.price.toLocaleString("en-IN")}</strong>
@@ -52,7 +53,8 @@ function PlanCard({ plan }: { plan: MembershipPlanItem }) {
       </div>
 
       <Link href="/membership" className="membership-button">
-        Join Now <span>→</span>
+        <span>Join Now</span>
+        <ArrowRight size={15} strokeWidth={2.2} />
       </Link>
     </div>
   );
@@ -76,65 +78,36 @@ export default function MembershipPlansSlider({
   }
 
   return (
-    <div style={{ position: "relative", minWidth: 0, flex: 1 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: 8,
-          marginBottom: 8,
-        }}
-      >
+    <div className="membership-slider-wrap">
+      <div className="membership-slider-controls">
         <button
           type="button"
+          className="slider-circle-btn"
           aria-label="Previous plans"
           onClick={() => swiper?.slidePrev()}
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: "50%",
-            border: "1px solid #d9cbb8",
-            background: "#fffaf2",
-            color: "#5a0b0d",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-          }}
         >
-          <FaChevronLeft size={12} />
+          <ChevronLeft size={16} strokeWidth={2} />
         </button>
         <button
           type="button"
+          className="slider-circle-btn"
           aria-label="Next plans"
           onClick={() => swiper?.slideNext()}
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: "50%",
-            border: "1px solid #d9cbb8",
-            background: "#fffaf2",
-            color: "#5a0b0d",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-          }}
         >
-          <FaChevronRight size={12} />
+          <ChevronRight size={16} strokeWidth={2} />
         </button>
       </div>
 
       <Swiper
         onSwiper={setSwiper}
-        spaceBetween={16}
-        slidesPerView={1.2}
+        spaceBetween={18}
+        slidesPerView={1.15}
         breakpoints={{
           560: { slidesPerView: 2 },
           900: { slidesPerView: 3 },
           1200: { slidesPerView: 4 },
         }}
-        style={{ paddingTop: 14, paddingBottom: 6, paddingLeft: 4, paddingRight: 4 }}
+        style={{ paddingTop: 14, paddingBottom: 6 }}
       >
         {plans.map((plan) => (
           <SwiperSlide key={plan.id} style={{ height: "auto" }}>

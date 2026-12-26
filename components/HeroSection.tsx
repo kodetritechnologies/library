@@ -1,44 +1,44 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
-  LuArmchair,
-  LuBookOpen,
-  LuClock,
-  LuCoffee,
-  LuLampDesk,
-  LuLock,
-  LuMapPin,
-  LuPlug,
-  LuShieldCheck,
-  LuSmile,
-  LuSnowflake,
-  LuSparkles,
-  LuUsers,
-  LuVolumeX,
-  LuWifi,
-  LuZap,
-} from "react-icons/lu";
-import type { IconType } from "react-icons";
+  ArrowRight,
+  MapPin,
+  Clock,
+  Snowflake,
+  Wifi,
+  Armchair,
+  LampDesk,
+  BookOpen,
+  VolumeX,
+  Plug,
+  Zap,
+  Users,
+  Lock,
+  Coffee,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import dbConnect from "@/lib/db/dbConnect";
 import { ensureSeeded } from "@/lib/seed";
 import Facility from "@/lib/db/models/Facility";
 import Setting from "@/lib/db/models/Setting";
+import HeroPhotoStage from "./HeroPhotoStage";
 
-const HERO_ICONS: Record<string, IconType> = {
-  Clock: LuClock,
-  Snowflake: LuSnowflake,
-  Wifi: LuWifi,
-  Armchair: LuArmchair,
-  LampDesk: LuLampDesk,
-  BookOpen: LuBookOpen,
-  VolumeX: LuVolumeX,
-  Plug: LuPlug,
-  Zap: LuZap,
-  Users: LuUsers,
-  Lock: LuLock,
-  Coffee: LuCoffee,
-  ShieldCheck: LuShieldCheck,
-  Sparkles: LuSparkles,
+const HERO_ICONS: Record<string, LucideIcon> = {
+  Clock,
+  Snowflake,
+  Wifi,
+  Armchair,
+  LampDesk,
+  BookOpen,
+  VolumeX,
+  Plug,
+  Zap,
+  Users,
+  Lock,
+  Coffee,
+  ShieldCheck,
+  Sparkles,
 };
 
 function parseSettingMap(items: string[] = []): Record<string, string> {
@@ -71,7 +71,8 @@ export default async function HeroSection() {
   const heroHeading = info.heroHeading || "Indore's Best";
   const heroSubheading = info.heroSubheading || "Study Library";
   const heroTagline =
-    info.heroTagline || "Stay focused — we'll take care of the rest!";
+    info.heroTagline ||
+    "Quiet, air-conditioned reading rooms built for long, distraction-free study hours.";
   const heroImage = info.heroImage || "/images/hero-studyhall-clean.webp";
   const libraryName = info.libraryName || "Apna Abhyas Indore";
 
@@ -80,80 +81,51 @@ export default async function HeroSection() {
       <div className="hero-container">
         {/* Left Content */}
         <div className="hero-content">
-          <div className="hero-heading-wrap">
-            <h1>
-              {heroHeading}
-              <span>{heroSubheading}</span>
-            </h1>
-
-            <div className="hero-decoration">
-              <span />
-              <span />
-              <span />
-            </div>
+          <div className="hero-eyebrow">
+            <MapPin size={14} strokeWidth={2} />
+            <span>{locationLabel}</span>
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            <span>Open 24×7</span>
           </div>
 
-          <div className="hero-underline" />
+          <h1>
+            {heroHeading}
+            <span>{heroSubheading}</span>
+          </h1>
 
-          <p className="hero-tagline">
-            {heroTagline}{" "}
-            <span style={{ display: "inline-flex", verticalAlign: "middle" }}>
-              <LuSmile />
-            </span>
-          </p>
+          <p className="hero-tagline">{heroTagline}</p>
+
+          <div className="hero-actions">
+            <Link href="/seats" className="hero-button">
+              <span>Book a Seat</span>
+              <ArrowRight size={16} strokeWidth={2.2} />
+            </Link>
+            <Link href="/facilities" className="hero-button-secondary">
+              Explore Facilities
+            </Link>
+          </div>
 
           {/* Dynamic Facilities Highlights */}
           <div className="hero-highlights">
             {facilities.map((item) => {
-              const Icon = HERO_ICONS[item.icon || "Sparkles"] || LuSparkles;
+              const Icon = HERO_ICONS[item.icon || "Sparkles"] || Sparkles;
               return (
                 <div className="hero-highlight" key={String(item._id)}>
-                  <Icon className="highlight-icon" strokeWidth={2.2} />
+                  <Icon className="highlight-icon" size={18} strokeWidth={1.75} />
                   <p>{item.name}</p>
                 </div>
               );
             })}
           </div>
-
-          <Link href="/facilities" className="hero-button">
-            Explore Our Library <span>→</span>
-          </Link>
-
-          {/* Rajwada Style Illustration */}
-          <div className="hero-monument" aria-hidden="true">
-            <Image
-              src="/images/indore-monument.svg"
-              alt=""
-              fill
-              sizes="180px"
-              priority
-            />
-          </div>
         </div>
 
-        {/* Right Image */}
-        <div className="hero-image">
-          <Image
+        {/* Right Interactive 3D Real Photo Stage */}
+        <div className="hero-media">
+          <HeroPhotoStage
             src={heroImage}
             alt={`${libraryName} Study Hall`}
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 55vw"
+            locationLabel={locationLabel}
           />
-
-          <div className="hero-dream-text">
-            Dream Big...
-            <br />
-            Prepare Better...
-            <span />
-          </div>
-
-          <div className="hero-location">
-            <span style={{ display: "inline-flex", verticalAlign: "middle" }}>
-              <LuMapPin />
-            </span>{" "}
-            {locationLabel}
-          </div>
         </div>
       </div>
     </section>

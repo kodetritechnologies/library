@@ -3,9 +3,9 @@
 ============================ */
 
 .contact-page {
-  background: #FFF0DF;
-  color: #30221E;
-  overflow: hidden;
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  overflow-x: clip;
 }
 
 /* HERO SECTION */
@@ -34,55 +34,55 @@
 .contact-form-heading h2 {
   margin: 10px 0;
 
-  font-family: var(--font-kalam), cursive;
-  color: #85182A;
-  font-size: clamp(40px, 5vw, 57px);
-  line-height: 1.2;
-}
-
-.contact-hero-content h1 {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  color: var(--brand-ink);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  overflow-wrap: break-word;
 }
 
 .contact-underline {
-  width: 260px;
-  height: 5px;
-  margin: 12px 0 22px;
+  width: 40px;
+  height: 3px;
+  margin: 12px 0 18px;
 
-  background: #E8A414;
-  border-radius: 50%;
+  background: var(--brand-gold-dark);
+  border-radius: 999px;
 }
 
 .contact-underline.center {
-  margin: 10px auto 15px;
+  margin: 12px auto 15px;
 }
 
 .contact-hero-content p {
-  color: #59463A;
-  font-size: 16px;
-  line-height: 1.8;
+  color: var(--brand-ink-soft);
+  font-size: 15.5px;
+  line-height: 1.65;
 }
 
 .contact-primary-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 
   margin-top: 15px;
-  padding: 13px 25px;
+  padding: 12px 24px;
 
-  background: #85182A;
+  background: var(--brand-maroon);
   color: white;
-  border-radius: 30px;
+  border-radius: 10px;
 
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: 0.25s;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .contact-primary-btn:hover {
-  background: #620E1C;
-  transform: translateY(-3px);
+  background: var(--brand-maroon-dark);
+  transform: translateY(-1px);
 }
 
 /* HERO IMAGE */
@@ -92,11 +92,11 @@
   width: 100%;
   aspect-ratio: 1.6 / 1;
 
-  border: 3px solid #E8A414;
-  border-radius: 55px 30px 55px 30px;
+  border: 1px solid var(--brand-border);
+  border-radius: 16px;
   overflow: hidden;
 
-  box-shadow: 0 10px 25px rgba(120, 50, 20, 0.12);
+  box-shadow: 0 18px 42px rgba(56, 32, 29, 0.1);
 }
 
 .contact-hero-image img {
@@ -418,7 +418,7 @@
 
 .contact-success h3 {
   margin: 15px 0 5px;
-  font-family: var(--font-kalam), cursive;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   font-size: 30px;
 }
 
@@ -468,7 +468,7 @@
   margin: 0 0 6px;
 
   color: white;
-  font-family: var(--font-kalam), cursive;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   font-size: 27px;
 }
 

@@ -1,6 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   Armchair,
+  ArrowRight,
   BookOpen,
   Clock,
   Coffee,
@@ -52,19 +54,20 @@ export default async function AboutSection() {
       <div className="about-wrapper">
         <div className="about-card">
           <div className="about-content">
-            <h2 className="script-heading">About Our Library</h2>
-            <span className="heading-underline" />
+            <span className="section-eyebrow">About Us</span>
+            <h2 className="section-heading">Built for serious self-study</h2>
 
             <p>
-              Apna Abhyas Indore is a premium study space in the heart of
-              Indore, designed for serious students. Whether you&apos;re
-              preparing for competitive exams, college studies or personal
-              growth — our library is your perfect study partner.
+              Located in Bhawarkua, Indore, Apna Abhyas is a quiet reading hall
+              for MPPSC, UPSC, NEET, CA, and college aspirants. Comfortable
+              reserved desks, reliable power backup, and a calm peer environment
+              help you stay consistent every day.
             </p>
 
-            <a href="/about" className="about-button">
-              Know More <span>→</span>
-            </a>
+            <Link href="/about" className="about-button">
+              <span>Read more about us</span>
+              <ArrowRight size={15} strokeWidth={2.2} />
+            </Link>
           </div>
 
           <div className="about-illustration">
@@ -72,25 +75,24 @@ export default async function AboutSection() {
               src="/images/about-illustration-clean.webp"
               alt="Student studying at Apna Abhyas Indore"
               fill
-              sizes="(max-width: 768px) 100vw, 40vw"
-              priority
+              sizes="(max-width: 900px) 100vw, 40vw"
             />
           </div>
         </div>
 
         <div className="facilities">
-          <h2 className="script-heading facilities-title">Our Facilities</h2>
-          <span className="heading-underline facilities-underline" />
+          <div className="facilities-head">
+            <span className="section-eyebrow">Amenities</span>
+            <h2 className="section-heading">Included with every seat</h2>
+          </div>
 
           <div className="facilities-grid">
             {facilities.map((facility) => {
               const Icon = FACILITY_ICONS[facility.icon || "Sparkles"] || Sparkles;
               return (
                 <div className="facility-item" key={String(facility._id)}>
-                  <Icon className="facility-icon" strokeWidth={2} />
-                  <p>
-                    <span>{facility.name}</span>
-                  </p>
+                  <Icon className="facility-icon" size={20} strokeWidth={1.75} />
+                  <p>{facility.name}</p>
                 </div>
               );
             })}

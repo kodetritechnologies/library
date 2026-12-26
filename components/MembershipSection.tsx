@@ -1,4 +1,5 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import dbConnect from "@/lib/db/dbConnect";
 import { ensureSeeded } from "@/lib/seed";
 import Plan from "@/lib/db/models/Plan";
@@ -26,48 +27,21 @@ export default async function MembershipSection() {
   return (
     <section className="membership-section">
       <div className="membership-container">
-        {/* LEFT HEADING */}
-        <div className="membership-intro">
-          <h2>
-            Our Membership
-            <span>Plans</span>
-          </h2>
-
-          <div className="membership-underline" />
-
-          <p>
-            Choose the plan that
-            <br />
-            fits your study routine
-          </p>
-
-          <div className="membership-arrow">↗</div>
+        <div className="membership-header">
+          <div>
+            <span className="section-eyebrow">Membership</span>
+            <h2 className="section-heading">Simple, transparent plans</h2>
+            <p className="membership-sub">
+              Pick a shift that matches your study schedule. No hidden charges.
+            </p>
+          </div>
+          <Link href="/membership" className="membership-all-link">
+            <span>Compare all plans</span>
+            <ArrowRight size={15} strokeWidth={2.2} />
+          </Link>
         </div>
 
-        {/* MEMBERSHIP CARDS (Grid <= 4, Swiper Carousel > 4) */}
         <MembershipPlansSlider plans={plans} />
-
-        {/* RIGHT ILLUSTRATION */}
-        <div className="membership-art" style={{ justifyContent: "center" }}>
-          <Image
-            src="/images/membership-palace-illustration.webp"
-            alt="Invest in your Goals — Apna Abhyas Indore"
-            width={240}
-            height={230}
-            style={{
-              mixBlendMode: "multiply",
-              filter: "brightness(1.08) contrast(1.08)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 88% 88% at center, #000 62%, transparent 100%)",
-              maskImage:
-                "radial-gradient(ellipse 88% 88% at center, #000 62%, transparent 100%)",
-              objectFit: "contain",
-              width: "100%",
-              maxWidth: 250,
-              height: "auto",
-            }}
-          />
-        </div>
       </div>
     </section>
   );

@@ -3,9 +3,9 @@
 ============================== */
 
 .about-page {
-  background: #FFF0DF;
-  color: #30221E;
-  overflow: hidden;
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  overflow-x: clip;
 }
 
 .about-page h1,
@@ -18,18 +18,20 @@
 /* COMMON */
 
 .about-underline {
-  width: 190px;
-  height: 5px;
-  background: #F4B51B;
-  border-radius: 50%;
-  margin: 13px 0 23px;
+  width: 40px;
+  height: 3px;
+  background: var(--brand-gold-dark);
+  border-radius: 999px;
+  margin: 12px 0 18px;
 }
 
 .about-page h2 {
-  color: #85182A;
-  font-family: var(--font-kalam), cursive;
-  font-size: clamp(34px, 4vw, 43px);
-  line-height: 1.25;
+  color: var(--brand-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
   margin-bottom: 0;
 }
 
@@ -37,23 +39,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 22px;
   margin-top: 10px;
 
-  background: #85182A;
+  background: var(--brand-maroon);
   color: #fff;
   text-decoration: none;
-  border-radius: 30px;
+  border-radius: 10px;
 
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  transition: 0.3s;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .about-primary-btn:hover {
-  background: #650F1D;
-  transform: translateY(-3px);
+  background: var(--brand-maroon-dark);
+  transform: translateY(-1px);
 }
 
 /* ==============================
@@ -72,34 +74,38 @@
 }
 
 .about-hero-content h1 {
-  color: #85182A;
-  font-family: var(--font-kalam), cursive;
-  font-size: clamp(35px, 4vw, 47px);
-  font-weight: 700;
-  line-height: 1.18;
+  color: var(--brand-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   margin-bottom: 0;
+  overflow-wrap: break-word;
 }
 
 .about-hero-content h1 span {
   display: block;
+  color: var(--brand-maroon);
 }
 
 .about-hero-content > p {
-  max-width: 410px;
-  color: #30221E;
-  font-size: 14px;
-  line-height: 1.75;
-  margin-bottom: 17px;
+  max-width: 440px;
+  color: var(--brand-ink-soft);
+  font-size: 15px;
+  line-height: 1.65;
+  margin-bottom: 18px;
+  overflow-wrap: break-word;
 }
 
 .about-hero-image {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.75 / 1;
-  overflow: visible;
-  border: 3px solid #E9B637;
-  border-radius: 65px 45px 65px 45px;
-  box-shadow: 0 6px 18px rgba(120, 50, 20, 0.10);
+  aspect-ratio: 1.6 / 1;
+  overflow: hidden;
+  border: 1px solid var(--brand-border);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(56, 32, 29, 0.1);
 }
 
 .about-hero-image > img {
@@ -108,10 +114,7 @@
 }
 
 .about-image-decoration {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  gap: 9px;
+  display: none;
 }
 
 .about-image-decoration.top {
@@ -154,22 +157,19 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1.35 / 0.85;
-  border: 3px solid #E9B637;
-  border-radius: 30px;
+  border: 1px solid var(--brand-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(56, 32, 29, 0.08);
 }
 
 .about-story-image::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: -7px;
-  border: 2px solid #E9B637;
-  border-radius: 30px;
+  display: none;
 }
 
 .about-story-image img {
   object-fit: cover;
-  border-radius: 26px;
+  border-radius: inherit;
 }
 
 .about-story-content {
@@ -185,12 +185,7 @@
 }
 
 .about-story-decoration {
-  position: absolute;
-  right: 10px;
-  top: 5px;
-  color: #E9B637;
-  font-size: 45px;
-  opacity: 0.5;
+  display: none;
 }
 
 /* ==============================
@@ -209,8 +204,8 @@
 }
 
 .about-section-heading .about-underline {
-  margin: 10px auto 0;
-  width: 220px;
+  margin: 12px auto 0;
+  width: 40px;
 }
 
 .about-facilities-grid {
@@ -277,7 +272,7 @@
 }
 
 .about-mission-content > .about-underline {
-  width: 290px;
+  width: 40px;
 }
 
 .about-mission-grid {

@@ -1,43 +1,40 @@
-import {
-  FaUsers,
-  FaStar,
-  FaClock,
-  FaMapMarkerAlt,
-} from "react-icons/fa";
+import { Users, Star, Clock, MapPin } from "lucide-react";
 
 const stats = [
   {
-    icon: FaUsers,
+    icon: Users,
     value: "500+",
-    label: "Happy Students",
+    label: "Active Students",
   },
   {
-    icon: FaStar,
-    value: "4.8/5",
+    icon: Star,
+    value: "4.8 / 5",
     label: "Student Rating",
   },
   {
-    icon: FaClock,
-    value: "24x7",
-    label: "Study Access",
+    icon: Clock,
+    value: "24×7",
+    label: "Open Every Day",
   },
   {
-    icon: FaMapMarkerAlt,
-    value: "Prime Location",
-    label: "in Indore",
+    icon: MapPin,
+    value: "Bhawarkua",
+    label: "Central Indore",
   },
 ];
 
 export default function StatsSection() {
   return (
-    <section className="stats-section">
+    <section className="stats-section" aria-label="Library highlights">
       <div className="stats-container">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div className="stats-item" key={stat.value}>
-              <Icon className="stats-icon" />
+              <div className="stats-icon-wrap">
+                <Icon className="stats-icon" size={20} strokeWidth={1.75} />
+              </div>
 
               <div className="stats-content">
                 <h3>{stat.value}</h3>

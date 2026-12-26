@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import type { Swiper as SwiperInstance } from "swiper";
-import { FaStar, FaBullhorn } from "react-icons/fa";
+import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 
 import "swiper/css";
 
@@ -56,12 +56,35 @@ export default function TestimonialsCTASection() {
       <div className="testimonial-cta-container">
         {/* TESTIMONIAL SLIDER */}
         <div className="testimonial-panel">
+          <div className="testimonial-panel-head">
+            <span className="section-eyebrow">Student Reviews</span>
+            <div className="testimonial-controls">
+              <button
+                type="button"
+                className="slider-circle-btn"
+                aria-label="Previous testimonial"
+                onClick={() => swiper?.slidePrev()}
+              >
+                <ChevronLeft size={16} strokeWidth={2} />
+              </button>
+
+              <button
+                type="button"
+                className="slider-circle-btn"
+                aria-label="Next testimonial"
+                onClick={() => swiper?.slideNext()}
+              >
+                <ChevronRight size={16} strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+
           <Swiper
             modules={[Autoplay]}
             onSwiper={setSwiper}
             loop={testimonials.length > 1}
             autoplay={{
-              delay: 4000,
+              delay: 4500,
               disableOnInteraction: false,
               pauseOnMouseEnter: true,
             }}
@@ -71,72 +94,48 @@ export default function TestimonialsCTASection() {
             {testimonials.map((testimonial, index) => (
               <SwiperSlide key={testimonial._id || `${testimonial.name}-${index}`}>
                 <div className="testimonial-slide">
-                  <div className="testimonial-avatar">
-                    <Image
-                      src={testimonial.image || "/images/user.webp"}
-                      alt={testimonial.name}
-                      fill
-                      sizes="90px"
-                    />
+                  <div className="testimonial-stars" aria-label={`${testimonial.rating || 5} out of 5 stars`}>
+                    {Array.from({ length: testimonial.rating || 5 }).map(
+                      (_, i) => (
+                        <Star key={i} size={15} fill="currentColor" strokeWidth={1.5} />
+                      )
+                    )}
                   </div>
 
-                  <div className="testimonial-content">
-                    <h2>What Our Students Say</h2>
+                  <blockquote>“{testimonial.message}”</blockquote>
 
-                    <div className="testimonial-stars">
-                      {Array.from({ length: testimonial.rating || 5 }).map(
-                        (_, i) => (
-                          <FaStar key={i} />
-                        )
-                      )}
+                  <div className="testimonial-author-row">
+                    <div className="testimonial-avatar">
+                      <Image
+                        src={testimonial.image || "/images/user.webp"}
+                        alt={testimonial.name}
+                        fill
+                        sizes="44px"
+                      />
                     </div>
-
-                    <p>“{testimonial.message}”</p>
-
-                    <div className="testimonial-author">
-                      – {testimonial.name}, {testimonial.role}
+                    <div className="testimonial-author-meta">
+                      <strong>{testimonial.name}</strong>
+                      <span>{testimonial.role}</span>
                     </div>
                   </div>
                 </div>
               </SwiperSlide>
             ))}
           </Swiper>
-
-          {/* PREVIOUS / NEXT */}
-          <div className="testimonial-controls">
-            <button
-              type="button"
-              aria-label="Previous testimonial"
-              onClick={() => swiper?.slidePrev()}
-            >
-              ←
-            </button>
-
-            <button
-              type="button"
-              aria-label="Next testimonial"
-              onClick={() => swiper?.slideNext()}
-            >
-              →
-            </button>
-          </div>
         </div>
 
         {/* JOIN CTA */}
         <div className="join-cta-panel">
-          <div className="join-cta-left">
-            <span className="join-cta-icon-wrap" aria-hidden="true">
-              <FaBullhorn className="join-cta-megaphone" />
-            </span>
-
-            <div className="join-cta-text">
-              <h2>Ready to Join?</h2>
-              <p>Book Your Seat Today!</p>
-            </div>
-          </div>
+          <span className="join-cta-eyebrow">Reserve Your Desk</span>
+          <h2>Ready to start studying in peace?</h2>
+          <p>
+            Pick your seat online, choose a morning, afternoon, evening, or full-day
+            shift, and begin right away.
+          </p>
 
           <Link href="/seats" className="join-cta-button">
-            Join Now <span>→</span>
+            <span>Book Your Seat</span>
+            <ArrowRight size={16} strokeWidth={2.2} />
           </Link>
         </div>
       </div>
